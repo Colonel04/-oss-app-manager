@@ -1376,7 +1376,7 @@
     <string name="adb_pairing_pairing_in_progress">Đang ghép nối…</string>
     <string name="mode_of_op_custom_command">Nếu không thể sử dụng bất kỳ chế độ nào, bạn có thể chạy lệnh sau trong bất kỳ shell nào được hỗ trợ để chạy App Manager ở chế độ đặc quyền:</string>
     <string name="launch_activity_dialog_message">App Manager đang cố gắng khởi chạy hoạt động thông qua <b>Trợ lý tìm kiếm</b> (thường là Trợ lý Google), nhưng không thể thực hiện được do không có đủ quyền. Để mở hoạt động, vui lòng kích hoạt <b>Trợ lý tìm kiếm</b> theo cách thủ công (việc này thường được thực hiện bằng cách nhấp và giữ nút Trang chủ). Nhấp vào nút <b>Đóng</b> sau khi bạn khởi chạy xong hoạt động để quay lại trợ lý ban đầu.</string>
-    <string name="pref_use_vt_no_internet">VirusTotal yêu cầu Internet để hoạt động nhưng Internet chưa được kích hoạt. Trước tiên, hãy bật <a href="app-manager://settings/privacy_prefs/toggle_internet">“Sử dụng Internet”</a>.</string>
+    <string name="pref_use_vt_no_internet">VirusTotal yêu cầu Internet để hoạt động nhưng Internet chưa được kích hoạt. Trước tiên, hãy bật <a href="com.boss.appmanager.dev://settings/privacy_prefs/toggle_internet">“Sử dụng Internet”</a>.</string>
     <string name="netpolicy_reject_metered_background_data">Từ chối dữ liệu nền trên mạng có đồng hồ đo</string>
     <string name="netpolicy_reject_metered_data">Từ chối dữ liệu trên mạng có đồng hồ đo</string>
     <string name="netpolicy_allow_metered_background_data">Cho phép dữ liệu nền trên mạng có đồng hồ đo ngay cả khi Trình tiết kiệm dữ liệu đang bật</string>

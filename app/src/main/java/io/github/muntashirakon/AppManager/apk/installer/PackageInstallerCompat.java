@@ -93,7 +93,7 @@ public final class PackageInstallerCompat {
     public static final String ACTION_INSTALL_INTERACTION_END = BuildConfig.APPLICATION_ID + ".action.INSTALL_INTERACTION_END";
     public static final String EXTRA_OPERATION_ID = BuildConfig.APPLICATION_ID + ".extra.OPERATION_ID";
     static final String EXTRA_ABANDON_SESSION = BuildConfig.APPLICATION_ID + ".extra.ABANDON_SESSION";
-    private static final String OPERATION_URI_SCHEME = "appmanager";
+    private static final String OPERATION_URI_SCHEME = BuildConfig.APPLICATION_ID + ".installer";
     private static final String OPERATION_URI_AUTHORITY = "package-installer";
 
     @IntDef({

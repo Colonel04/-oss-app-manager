@@ -1014,7 +1014,7 @@
         </note>
         <new>Added option to disable sending notification to the connected devices</new>
         <note subtext="true">
-            The setting is located at [a href="app-manager://settings/advanced_prefs"]Settings >
+            The setting is located at [a href="com.boss.appmanager.dev://settings/advanced_prefs"]Settings >
             Advanced > Send notifications to the connected devices[/a] and is enabled by default.
             Low importance notifications, e.g., ongoing notifications and optional alerts, won't be
             delivered to the connected devices even if the setting is enabled.
@@ -1393,7 +1393,7 @@
         <title type="medium">Freeze/unfreeze</title>
         <new>Replaced enable/disable with freeze/unfreeze</new>
         <note subtext="true">
-            Freeze/unfreeze can be [a href="app-manager://settings/rules_prefs/freeze_type"]customised[/a] to disable,
+            Freeze/unfreeze can be [a href="com.boss.appmanager.dev://settings/rules_prefs/freeze_type"]customised[/a] to disable,
             suspend or hide the applications instead of only disabling it. The colour codes used for disabling is used
             for freezing.
         </note>
@@ -1470,7 +1470,7 @@
 
         <!-- Settings page -->
         <new>
-            Added [a href="app-manager://settings/appearance_prefs/enabled_features"]option[/a] to disable opening App
+            Added [a href="com.boss.appmanager.dev://settings/appearance_prefs/enabled_features"]option[/a] to disable opening App
             Info page from the third-party applications
         </new>
         <fix>Disabled wireless debugging, not ADB over TCP in API &lt; 30</fix>
@@ -1502,13 +1502,13 @@
         <new>
             [b]App Explorer.[/b] It can be used to view and open the internal file structure of an APK. It is visible
             when opening an APK using an external application such as a file explorer. This option can be disabled in [a
-            href="app-manager://settings/appearance_prefs/enabled_features"]settings[/a].
+            href="com.boss.appmanager.dev://settings/appearance_prefs/enabled_features"]settings[/a].
         </new>
         <new>
             [b]VirusTotal.[/b] Added ability to fetch reports from and send APK files to VirusTotal, using an API key
             obtained from [a href="https://virustotal.com"]https://virustotal.com[/a]. To use the feature, the
-            [a href="app-manager://settings/appearance_prefs/enabled_features"]Internet feature[/a] must be enabled and
-            the API key must be [a href="app-manager://settings/vt_apikey"]inserted[/a]
+            [a href="com.boss.appmanager.dev://settings/appearance_prefs/enabled_features"]Internet feature[/a] must be enabled and
+            the API key must be [a href="com.boss.appmanager.dev://settings/vt_apikey"]inserted[/a]
         </new>
 
         <!-- Main page -->
@@ -1647,26 +1647,26 @@
         <!-- Settings page -->
         <title type="medium">Settings</title>
         <new>
-            Added [a href="app-manager://settings/advanced_prefs/saved_apk_format"]the option[/a] to specify a format
+            Added [a href="com.boss.appmanager.dev://settings/advanced_prefs/saved_apk_format"]the option[/a] to specify a format
             for the APK files saved using batch operations or profiles
         </new>
         <new>
-            Added [a href="app-manager://settings/advanced_prefs/selected_users"]the option[/a] to select the users App
+            Added [a href="com.boss.appmanager.dev://settings/advanced_prefs/selected_users"]the option[/a] to select the users App
             Manager should work with if the device has multiple users
         </new>
         <new>
-            Added [a href="app-manager://settings/installer"]an option[/a] to block trackers immediately after
+            Added [a href="com.boss.appmanager.dev://settings/installer"]an option[/a] to block trackers immediately after
             installing an application if it is installed with App Manager's installer
         </new>
         <new>
-            Added the option to select a [a href="app-manager://settings/rules_prefs/default_blocking_method"]default
+            Added the option to select a [a href="com.boss.appmanager.dev://settings/rules_prefs/default_blocking_method"]default
             blocking method[/a]
         </new>
         <new>
             Added an option to reload apps in the [i]Troubleshooting[/i] category
         </new>
         <improve>
-            Added [a href="app-manager://settings/installer"]the ability[/a] to install apps in the background
+            Added [a href="com.boss.appmanager.dev://settings/installer"]the ability[/a] to install apps in the background
         </improve>
         <improve>Implement the new-style changelog</improve>
         <improve>Fallback to no-root mode if root or ADB is not detected.</improve>

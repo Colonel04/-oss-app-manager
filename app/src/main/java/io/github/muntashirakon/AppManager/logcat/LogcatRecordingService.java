@@ -49,7 +49,7 @@ import io.github.muntashirakon.AppManager.utils.UIUtils;
 public class LogcatRecordingService extends ForegroundService {
     public static final String TAG = LogcatRecordingService.class.getSimpleName();
 
-    public static final String URI_SCHEME = "am_logcat_recording_service";
+    public static final String URI_SCHEME = BuildConfig.APPLICATION_ID + ".recording";
     public static final String EXTRA_FILENAME = "filename";
     public static final String EXTRA_LOADER = "loader";
     public static final String EXTRA_QUERY_FILTER = "filter";

@@ -293,16 +293,16 @@ public class BackupRestorePreferences extends PreferenceFragment {
         AtomicReference<AlertDialog> alertDialog = new AtomicReference<>(null);
         DialogTitleBuilder titleBuilder = new DialogTitleBuilder(mActivity)
                 .setTitle(R.string.backup_volume)
-                .setSubtitle(R.string.backup_volume_dialog_description)
+                .setSubtitle(R.string.dev_backup_volume_description)
                 .setStartIcon(R.drawable.ic_zip_disk)
                 .setEndIcon(R.drawable.ic_add, v -> new MaterialAlertDialogBuilder(mActivity)
                         .setTitle(R.string.notice)
-                        .setMessage(R.string.notice_saf)
+                        .setMessage(R.string.dev_notice_saf)
                         .setPositiveButton(R.string.go, (dialog1, which1) -> {
                             if (alertDialog.get() != null) {
                                 alertDialog.get().dismiss();
                             }
-                            mSafSelectBackupVolume.launch(getSafIntent("AppManager"));
+                            mSafSelectBackupVolume.launch(getSafIntent(""));
                         })
                         .setNeutralButton(R.string.cancel, null)
                         .show());

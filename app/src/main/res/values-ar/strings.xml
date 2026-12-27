@@ -1572,7 +1572,7 @@
     <string name="profile_id">معرف الملف الشخصي</string>
     <string name="choose_a_profile_state">حدد حالة الملف الشخصي</string>
     <string name="pref_toggle_internet_msg">قم بتنشيط ميزات الإنترنت في App Manager</string>
-    <string name="pref_use_vt_no_internet">يتطلب VirusTotal وجود إنترنت لكي يعمل، وهو أمر غير ممكّن. الرجاء تمكين <a href="app-manager://settings/privacy_prefs/toggle_internet">\"استخدام الإنترنت\"</a> أولاً.</string>
+    <string name="pref_use_vt_no_internet">يتطلب VirusTotal وجود إنترنت لكي يعمل، وهو أمر غير ممكّن. الرجاء تمكين <a href="com.boss.appmanager.dev://settings/privacy_prefs/toggle_internet">\"استخدام الإنترنت\"</a> أولاً.</string>
     <string name="netpolicy_reject_metered_background_data">رفض بيانات الخلفية على الشبكات المقننة</string>
     <string name="netpolicy_reject_metered_data">رفض البيانات على الشبكات المقننة</string>
     <string name="netpolicy_allow_metered_background_data">السماح ببيانات الخلفية على الشبكات المقننة حتى عند تشغيل توفير البيانات</string>

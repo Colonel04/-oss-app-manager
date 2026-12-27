@@ -8,17 +8,18 @@ import android.text.TextUtils;
 
 import androidx.annotation.Nullable;
 
+import io.github.muntashirakon.AppManager.BuildConfig;
 import io.github.muntashirakon.AppManager.types.UserPackagePair;
 import io.github.muntashirakon.AppManager.utils.PackageUtils;
 
 public class SelfUriManager {
-    public static final String APP_MANAGER_SCHEME = "app-manager";
+    public static final String APP_MANAGER_SCHEME = BuildConfig.APPLICATION_ID;
     public static final String SETTINGS_HOST = "settings";
     public static final String DETAILS_HOST = "details";
 
     @Nullable
     public static UserPackagePair getUserPackagePairFromUri(@Nullable Uri detailsUri) {
-        // Required format app-manager://details?id=<pkg>&user=<user_id>
+        // Required format com.boss.appmanager.dev://details?id=<pkg>&user=<user_id>
         if (detailsUri == null || !APP_MANAGER_SCHEME.equals(detailsUri.getScheme())
                 || !DETAILS_HOST.equals(detailsUri.getHost())) {
             return null;

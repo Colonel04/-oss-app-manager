@@ -1486,7 +1486,7 @@
     <string name="no_overlays">Sin coberturas</string>
     <string name="overlay_sdk_version_too_low">Las coberturas no son admitidas.</string>
     <string name="actual_installer">Instalador actual</string>
-    <string name="pref_use_vt_no_internet">VirusTotal requiere Internet para funcionar lo cual no está habilitado. Primero, habilite <a href="app-manager://settings/privacy_prefs/toggle_internet">“Usar Internet”</a>.</string>
+    <string name="pref_use_vt_no_internet">VirusTotal requiere Internet para funcionar lo cual no está habilitado. Primero, habilite <a href="com.boss.appmanager.dev://settings/privacy_prefs/toggle_internet">“Usar Internet”</a>.</string>
     <string name="pref_files_remember_last_path_msg">Cuando esta opción está habilitada, al abrir una nueva ventana se abre la última carpeta abierta en lugar de la carpeta de inicio.</string>
     <string name="pref_enable_auto_lock">Bloqueo automático</string>
     <string name="pref_enable_auto_lock_msg">Bloquear el Gestor de Aplicaciones cuando el dispositivo esté bloqueado.</string>

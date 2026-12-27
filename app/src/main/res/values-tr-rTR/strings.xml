@@ -1417,7 +1417,7 @@
     <string name="mode_of_op_custom_command">Modlardan herhangi birini kullanamıyorsanız, Uygulama Yöneticisi\'ni ayrıcalıklı modda çalıştırmak için desteklenen herhangi bir kabukta şu komutu çalıştırabilirsiniz:</string>
     <string name="netpolicy_reject_metered_background_data">Kotalı ağlarda arka plan verilerini reddet</string>
     <string name="launch_activity_dialog_title">Etkinlik başlat: eylem gerekli</string>
-    <string name="pref_use_vt_no_internet">VirusTotal\'ın çalışması için internet gerekli ancak etkin değil. Lütfen önce <a href="app-manager://settings/privacy_prefs/toggle_internet">“İnterneti kullan”</a> seçeneğini etkinleştirin.</string>
+    <string name="pref_use_vt_no_internet">VirusTotal\'ın çalışması için internet gerekli ancak etkin değil. Lütfen önce <a href="com.boss.appmanager.dev://settings/privacy_prefs/toggle_internet">“İnterneti kullan”</a> seçeneğini etkinleştirin.</string>
     <string name="pref_cat_general">Genel</string>
     <string name="status_remote_server_active">Uzak sunucu etkin</string>
     <string name="status_remote_services_active">Uzak hizmetler etkin</string>

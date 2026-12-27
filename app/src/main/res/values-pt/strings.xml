@@ -1482,7 +1482,7 @@
     <string name="pref_enable_persistent_session_msg">Executar o App Manager em segundo plano reduz o tempo de inicialização. É útil se usa o App Manager frequentemente.</string>
     <string name="copy_profile_id">Copiar ID do perfil</string>
     <string name="netpolicy_reject_metered_data">Rejeitar dados em redes mensuradas</string>
-    <string name="pref_use_vt_no_internet">VirusTotal requer conexão à Internet, atualmente indisponível. Por favor habilite <a href="app-manager://settings/privacy_prefs/toggle_internet">“Usar a Internet”</a> primeiro.</string>
+    <string name="pref_use_vt_no_internet">VirusTotal requer conexão à Internet, atualmente indisponível. Por favor habilite <a href="com.boss.appmanager.dev://settings/privacy_prefs/toggle_internet">“Usar a Internet”</a> primeiro.</string>
     <string name="adb_pairing_retry_pairing">Tentar novamente</string>
     <string name="adb_pairing_input_pairing_code">Código de pareamento</string>
     <string name="advanced_suspend_app">Suspensão avançada</string>

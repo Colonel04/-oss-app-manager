@@ -1370,7 +1370,7 @@
     <string name="invalid_regex">无效的正则表达式！</string>
     <string name="value_cannot_be_empty">值不能为空！</string>
     <string name="date">日期</string>
-    <string name="pref_use_vt_no_internet">VirusTotal需要连接至互联网以运行，但互联网并未被启用。请先<a href="app-manager://settings/privacy_prefs/toggle_internet">“启用互联网”</a>。</string>
+    <string name="pref_use_vt_no_internet">VirusTotal需要连接至互联网以运行，但互联网并未被启用。请先<a href="com.boss.appmanager.dev://settings/privacy_prefs/toggle_internet">“启用互联网”</a>。</string>
     <string name="pref_use_log_viewer">使用日志查看器</string>
     <string name="pref_installer">使用安装器</string>
     <string name="pref_cat_general">通用</string>

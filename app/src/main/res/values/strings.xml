@@ -1078,6 +1078,8 @@
     <string name="saved_filters">Saved filters</string>
     <string name="error_with_details">Error: %s</string>
     <string name="notice">Notice</string>
+    <string name="dev_backup_volume_description">Backups and saved APKs use the com.boss.appmanager.dev subfolder of the selected volume or folder.</string>
+    <string name="dev_notice_saf">Choose a writable parent folder. Boss AM Dev uses its own com.boss.appmanager.dev subfolder. Storage Access Framework access may be slow.</string>
     <string name="notice_saf">Unlike the volumes, the selected directory will be used to store all the files related to App Manager, including saved APKs and backups. Storage Access Framework (SAF) is very slow, therefore, you should only use this option when others cannot be used.</string>
     <string name="backup_volume_dialog_description">Volumes with <tt>/tree</tt> prefix are folders selected using Storage Access Framework (SAF). Except these folders, the default directory for App Manager is a subfolder named <tt>AppManager</tt>.</string>
     <string name="storage">Storage</string>
@@ -1459,7 +1461,7 @@
     <string name="date">Date</string>
     <string name="pref_use_vt">Use VirusTotal</string>
     <string name="virus_total">VirusTotal</string>
-    <string name="pref_use_vt_no_internet">VirusTotal requires the Internet to operate which isn\'t enabled. Please enable <a href="app-manager://settings/privacy_prefs/toggle_internet">“Use the Internet”</a> first.</string>
+    <string name="pref_use_vt_no_internet">VirusTotal requires the Internet to operate which isn\'t enabled. Please enable <a href="com.boss.appmanager.dev://settings/privacy_prefs/toggle_internet">“Use the Internet”</a> first.</string>
     <string name="pref_use_log_viewer">Use log viewer</string>
     <string name="pref_installer">Use the installer</string>
     <string name="pref_cat_general">General</string>

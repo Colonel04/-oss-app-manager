@@ -97,7 +97,7 @@
                 android:singleLine="true"
                 android:textStyle="italic"
                 android:textAppearance="?attr/textAppearanceBodySmall"
-                tools:text="io.github.muntashirakon.AppManager.debug" />
+                tools:text="com.boss.appmanager.dev" />
 
             <androidx.appcompat.widget.LinearLayoutCompat
                 android:layout_width="match_parent"

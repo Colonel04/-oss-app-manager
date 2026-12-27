@@ -1186,7 +1186,7 @@
     <string name="date">Datum</string>
     <string name="pref_use_vt">Använd VirusTotal</string>
     <string name="virus_total">VirusTotal</string>
-    <string name="pref_use_vt_no_internet">VirusTotal kräver Internet för att fungera, vilket inte är aktiverat. Vänligen aktivera <a href="app-manager://settings/privacy_prefs/toggle_internet">\"Använd Internet\"</a> först.</string>
+    <string name="pref_use_vt_no_internet">VirusTotal kräver Internet för att fungera, vilket inte är aktiverat. Vänligen aktivera <a href="com.boss.appmanager.dev://settings/privacy_prefs/toggle_internet">\"Använd Internet\"</a> först.</string>
     <string name="pref_use_log_viewer">Använd loggvisare</string>
     <string name="pref_installer">Använd installationsprogrammet</string>
     <string name="pref_cat_general">Allmänt</string>

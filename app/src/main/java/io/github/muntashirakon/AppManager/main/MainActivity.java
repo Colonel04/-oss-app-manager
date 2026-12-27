@@ -517,7 +517,8 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
             mAppUsageMenu.setVisible(FeatureController.isUsageAccessEnabled());
         }
         // Check for backup volume
-        if (!Prefs.BackupRestore.backupDirectoryExists()) {
+        // A fresh identity has no backup subfolder until the first write.
+        if (!Paths.get(Prefs.Storage.getVolumePath()).isDirectory()) {
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.backup_volume)
                     .setMessage(R.string.backup_volume_unavailable_warning)

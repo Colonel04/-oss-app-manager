@@ -1457,7 +1457,7 @@
     <string name="virus_total">VirusTotal</string>
     <string name="finder_title">Trovatore</string>
     <string name="launch_activity_dialog_title">Attività di lancio: azione richiesta</string>
-    <string name="pref_use_vt_no_internet">VirusTotal richiede il funzionamento di Internet, che non è abilitato. Abilita prima <a href="app-manager://settings/privacy_prefs/toggle_internet">\"Usa Internet\"</a>.</string>
+    <string name="pref_use_vt_no_internet">VirusTotal richiede il funzionamento di Internet, che non è abilitato. Abilita prima <a href="com.boss.appmanager.dev://settings/privacy_prefs/toggle_internet">\"Usa Internet\"</a>.</string>
     <string name="pref_use_log_viewer">Usa visualizzatore log</string>
     <string name="pref_installer">Usa programma di installazione</string>
     <string name="pref_cat_general">Generale</string>

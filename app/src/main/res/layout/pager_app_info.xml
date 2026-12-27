@@ -69,7 +69,7 @@
                     android:textIsSelectable="true"
                     android:textStyle="italic"
                     tools:ignore="TouchTargetSizeCheck"
-                    tools:text="io.github.muntashirakon.AppManager.debug" />
+                    tools:text="com.boss.appmanager.dev" />
 
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/version"

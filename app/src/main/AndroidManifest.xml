@@ -92,7 +92,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="app-manager" />
+                <data android:scheme="${applicationId}" />
                 <data android:host="settings" />
             </intent-filter>
         </activity>
@@ -111,7 +111,7 @@
             android:enableOnBackInvokedCallback="true"
             android:exported="false"
             android:label="@string/title_code_editor"
-            android:taskAffinity=".editor.CodeEditorActivity"
+            android:taskAffinity="${applicationId}.editor.CodeEditorActivity"
             android:windowSoftInputMode="adjustResize" />
 
         <activity-alias
@@ -120,7 +120,7 @@
             android:exported="true"
             android:label="@string/title_code_editor"
             android:targetActivity=".editor.CodeEditorActivity"
-            android:taskAffinity=".editor.CodeEditorActivity"
+            android:taskAffinity="${applicationId}.editor.CodeEditorActivity"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -391,7 +391,7 @@
 
                 <data
                     android:host="details"
-                    android:scheme="app-manager" />
+                    android:scheme="${applicationId}" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -1053,7 +1053,7 @@
             android:exported="false"
             android:launchMode="singleTask"
             android:noHistory="true"
-            android:taskAffinity=".details.ActivityLauncherShortcutActivity"
+            android:taskAffinity="${applicationId}.details.ActivityLauncherShortcutActivity"
             android:theme="@style/AppTheme.TransparentBackground" />
         <activity
             android:name=".apk.behavior.FreezeUnfreezeActivity"
@@ -1061,7 +1061,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleInstance"
-            android:taskAffinity=".apk.behavior.FreezeUnfreezeActivity"
+            android:taskAffinity="${applicationId}.apk.behavior.FreezeUnfreezeActivity"
             android:theme="@style/AppTheme.TransparentBackground" />
         <activity
             android:name=".profiles.ProfileApplierActivity"
@@ -1069,7 +1069,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleInstance"
-            android:taskAffinity=".profiles.ProfileApplierActivity"
+            android:taskAffinity="${applicationId}.profiles.ProfileApplierActivity"
             android:theme="@style/AppTheme.TransparentBackground" />
         <activity
             android:name=".main.SplashActivity"
@@ -1141,7 +1141,7 @@
             android:icon="@mipmap/ic_launcher_fm"
             android:label="@string/files"
             android:roundIcon="@mipmap/ic_launcher_fm_round"
-            android:taskAffinity=".fm.FmActivity">
+            android:taskAffinity="${applicationId}.fm.FmActivity">
             <intent-filter android:label="@string/browse_files">
                 <action android:name="android.intent.action.VIEW" />
                 <action android:name="org.openintents.action.VIEW_DIRECTORY" />
@@ -1172,7 +1172,7 @@
             android:label="@string/files"
             android:roundIcon="@mipmap/ic_launcher_fm_round"
             android:targetActivity=".fm.FmActivity"
-            android:taskAffinity=".fm.FmActivity">
+            android:taskAffinity="${applicationId}.fm.FmActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -1194,7 +1194,7 @@
             android:exported="true"
             android:label="@string/title_audio_player"
             android:process=":audio_player"
-            android:taskAffinity=".misc.music.AudioPlayerActivity"
+            android:taskAffinity="${applicationId}.misc.music.AudioPlayerActivity"
             android:theme="@style/AppTheme.TransparentBackground">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -1357,7 +1357,7 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
 
-                <data android:scheme="log_viewer_widget" />
+                <data android:scheme="${applicationId}.widget" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -1365,7 +1365,7 @@
             <intent-filter>
                 <action android:name="${applicationId}.action.RECORD_OR_STOP" />
 
-                <data android:scheme="log_viewer_widget" />
+                <data android:scheme="${applicationId}.widget" />
             </intent-filter>
 
             <meta-data

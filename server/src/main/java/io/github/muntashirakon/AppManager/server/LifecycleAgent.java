@@ -48,7 +48,7 @@ final class LifecycleAgent {
     @NonNull
     private Intent makeIntent(String action) {
         return new Intent(action)
-                .setClassName(mConfigParams.getAppName(), ServerActions.PACKAGE_NAME + ".servermanager.ServerStatusChangeReceiver")
+                .setClassName(mConfigParams.getAppName(), "io.github.muntashirakon.AppManager.servermanager.ServerStatusChangeReceiver")
                 .putExtra(PARAM_TOKEN, mConfigParams.getToken())
                 .putExtra(PARAM_UID, mConfigParams.getUid());
     }

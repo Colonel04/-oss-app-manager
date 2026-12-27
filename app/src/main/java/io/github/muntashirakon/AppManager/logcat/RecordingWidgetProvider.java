@@ -24,7 +24,7 @@ public class RecordingWidgetProvider extends AppWidgetProvider {
 
     public static final String ACTION_RECORD_OR_STOP = BuildConfig.APPLICATION_ID + ".action.RECORD_OR_STOP";
 
-    public static final String URI_SCHEME = "log_viewer_widget";
+    public static final String URI_SCHEME = BuildConfig.APPLICATION_ID + ".widget";
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {

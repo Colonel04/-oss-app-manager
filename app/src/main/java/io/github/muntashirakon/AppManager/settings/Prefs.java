@@ -23,6 +23,7 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.Objects;
 
 import io.github.muntashirakon.AppManager.BuildConfig;
@@ -198,17 +199,8 @@ public final class Prefs {
         }
 
         public static boolean backupDirectoryExists() {
-            Uri uri = Storage.getVolumePath();
-            Path path;
-            if (uri.getScheme().equals(ContentResolver.SCHEME_FILE)) {
-                // Append AppManager only if storage permissions are granted
-                String newPath = uri.getPath();
-                if (SelfPermissions.checkStoragePermission()) {
-                    newPath += File.separator + BuildConfig.APPLICATION_ID;
-                }
-                path = Paths.get(newPath);
-            } else path = Paths.get(uri);
-            return path.exists();
+            Path path = Paths.build(Paths.get(Storage.getVolumePath()), BuildConfig.APPLICATION_ID);
+            return path != null && path.isDirectory();
         }
     }
 
@@ -654,14 +646,17 @@ public final class Prefs {
         @NonNull
         public static Path getAppManagerDirectory() {
             Uri uri = getVolumePath();
-            Path path;
             if (Objects.equals(uri.getScheme(), ContentResolver.SCHEME_FILE)) {
-                // Append AppManager
-                String newPath = uri.getPath() + File.separator + BuildConfig.APPLICATION_ID;
-                path = Paths.get(newPath);
-            } else path = Paths.get(uri);
-            if (!path.exists()) path.mkdirs();
-            return path;
+                Path path = Paths.get(uri.getPath() + File.separator + BuildConfig.APPLICATION_ID);
+                if (!path.exists()) path.mkdirs();
+                return path;
+            }
+            // A user-selected SAF tree may also be used by another installation.
+            try {
+                return Paths.get(uri).findOrCreateDirectory(BuildConfig.APPLICATION_ID);
+            } catch (IOException e) {
+                throw new IllegalStateException("Cannot open isolated backup directory", e);
+            }
         }
 
         public static Uri getVolumePath() {

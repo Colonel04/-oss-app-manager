@@ -204,7 +204,7 @@ public class InstallerPreferences extends PreferenceFragment {
                         .enableAnchors()
                         .setPositiveButton(R.string.add, (dialog, which, isChecked) -> {
                             Intent intent = new Intent(Intent.ACTION_VIEW)
-                                    .setData(Uri.parse("app-manager://settings/apk_signing_prefs/signing_keys"));
+                                    .setData(Uri.parse(BuildConfig.APPLICATION_ID + "://settings/apk_signing_prefs/signing_keys"));
                             startActivity(intent);
                         })
                         .setNegativeButton(R.string.cancel, null)

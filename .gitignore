@@ -23,3 +23,8 @@ basement_dist
 *.iml
 *.jks
 *~
+
+# Owner signing material belongs outside the checkout.
+*.p12
+*.pfx
+*.keystore

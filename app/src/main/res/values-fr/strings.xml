@@ -1464,7 +1464,7 @@
     <string name="apply_recursively">Appliquer aux fichiers joints</string>
     <string name="size_in_bytes">Taille (octet)</string>
     <string name="launch_activity_dialog_message">App Manager essaie de lancer l\'activité via l\'<b>Assistant de recherche</b> (usuellement Google Assistant), mais n\'y parvient pas dû à des permissions insuffisantes. Pour ouvrir l\'activité, merci d\'activer l\'<b>Assistant de recherche</b> manuellement (en général via un long clic sur le bouton d\'accueil). Cliquer sur le bouton <b>Fermer</b> lorsque vous avez fini de lancer l\'activité pour retourner sur l\'assistant original.</string>
-    <string name="pref_use_vt_no_internet">VirusTotal a besoin d\'accéder à Internet, ce qui n\'est pas le cas. Merci d\'activer <a href="app-manager://settings/privacy_prefs/toggle_internet">Utiliser Internet</a> d\'abord.</string>
+    <string name="pref_use_vt_no_internet">VirusTotal a besoin d\'accéder à Internet, ce qui n\'est pas le cas. Merci d\'activer <a href="com.boss.appmanager.dev://settings/privacy_prefs/toggle_internet">Utiliser Internet</a> d\'abord.</string>
     <string name="status_remote_server_inactive">Le serveur distant est inactif</string>
     <string name="status_remote_services_active">Les services distants sont actifs</string>
     <string name="status_connected_via_mode">Connecté via %s</string>
