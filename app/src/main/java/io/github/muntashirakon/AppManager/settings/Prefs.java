@@ -204,7 +204,7 @@ public final class Prefs {
                 // Append AppManager only if storage permissions are granted
                 String newPath = uri.getPath();
                 if (SelfPermissions.checkStoragePermission()) {
-                    newPath += File.separator + "AppManager";
+                    newPath += File.separator + BuildConfig.APPLICATION_ID;
                 }
                 path = Paths.get(newPath);
             } else path = Paths.get(uri);
@@ -657,7 +657,7 @@ public final class Prefs {
             Path path;
             if (Objects.equals(uri.getScheme(), ContentResolver.SCHEME_FILE)) {
                 // Append AppManager
-                String newPath = uri.getPath() + File.separator + "AppManager";
+                String newPath = uri.getPath() + File.separator + BuildConfig.APPLICATION_ID;
                 path = Paths.get(newPath);
             } else path = Paths.get(uri);
             if (!path.exists()) path.mkdirs();
