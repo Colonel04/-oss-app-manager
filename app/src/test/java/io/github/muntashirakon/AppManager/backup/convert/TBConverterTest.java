@@ -5,9 +5,10 @@ package io.github.muntashirakon.AppManager.backup.convert;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 
-import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
@@ -34,20 +35,17 @@ public class TBConverterTest {
     private static final String PACKAGE_NAME_INT = "ca.cmetcalfe.locationshare";
     private static final String PACKAGE_NAME_APK = "ademar.textlauncher";
 
+    @Rule
+    public final TemporaryFolder volume = new TemporaryFolder();
+
     private final ClassLoader classLoader = getClass().getClassLoader();
     private File backupLocation;
 
     @Before
     public void setUp() {
-        Prefs.Storage.setVolumePath("file:///tmp");
-        Paths.get("/tmp/AppManager").delete();
+        Prefs.Storage.setVolumePath(Paths.get(volume.getRoot()).getUri().toString());
         assert classLoader != null;
         backupLocation = new File(classLoader.getResource(TBConverter.PATH_SUFFIX).getFile());
-    }
-
-    @After
-    public void tearDown() {
-        Paths.get("/tmp/AppManager").delete();
     }
 
     @Test

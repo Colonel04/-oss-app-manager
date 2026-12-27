@@ -6,7 +6,9 @@ import static org.junit.Assert.*;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.LooperMode;
@@ -29,16 +31,24 @@ import io.github.muntashirakon.io.Paths;
 @RunWith(RobolectricTestRunner.class)
 @LooperMode(LooperMode.Mode.INSTRUMENTATION_TEST)
 public class BackupManagerTest {
+    @Rule
+    public final TemporaryFolder fixtures = new TemporaryFolder();
+
     private final ClassLoader classLoader = getClass().getClassLoader();
     private Path rscBackupPath;
     private Path tmpBackupPath;
     private int mDefaultMetaVersion;
 
     @Before
-    public void setUp() {
+    public void setUp() throws IOException {
         assert classLoader != null;
         mDefaultMetaVersion = MetadataManager.getCurrentBackupMetaVersion();
-        rscBackupPath = Paths.get(classLoader.getResource("backups/v4").getFile());
+        // Keep the original v4 archive layout intact and stage it under this variant's storage root.
+        rscBackupPath = Paths.get(fixtures.getRoot());
+        Path legacy = Paths.get(classLoader.getResource("backups/v4/AppManager").getFile());
+        Path staged = legacy.copyTo(rscBackupPath, true);
+        assertNotNull(staged);
+        assertTrue(staged.renameTo(BuildConfig.APPLICATION_ID));
         tmpBackupPath = Paths.get(RoboUtils.getTestBaseDir());
     }
 
@@ -240,13 +250,18 @@ public class BackupManagerTest {
         bm.restore(options.getRestoreOpOptions("dnsfilter.android", 0), null);
     }
 
+    private Path copyBackupsForDeletion() throws IOException {
+        Prefs.Storage.setVolumePath(tmpBackupPath.getUri().toString());
+        assertNotNull(rscBackupPath.findFile(BuildConfig.APPLICATION_ID)
+                .copyTo(tmpBackupPath, true));
+        Path amDir = tmpBackupPath.findFile(BuildConfig.APPLICATION_ID);
+        assertTrue(amDir.exists());
+        return amDir;
+    }
+
     @Test
     public void testDeleteV4Default() throws IOException, BackupException {
-        Prefs.Storage.setVolumePath(tmpBackupPath.getUri().toString());
-        assertNotNull(rscBackupPath.findFile("AppManager")
-                .copyTo(tmpBackupPath, true));
-        Path amDir = tmpBackupPath.findFile("AppManager");
-        assertTrue(amDir.exists());
+        Path amDir = copyBackupsForDeletion();
         new AppDb().loadInstalledOrBackedUpApplications(ContextUtils.getContext());
         BackupManager bm = new BackupManager();
         DeleteOpOptions options = new DeleteOpOptions("dnsfilter.android", 0, null);
@@ -258,11 +273,7 @@ public class BackupManagerTest {
 
     @Test
     public void testDeleteV4DefaultBatchOps() throws IOException, BackupException {
-        Prefs.Storage.setVolumePath(tmpBackupPath.getUri().toString());
-        assertNotNull(rscBackupPath.findFile("AppManager")
-                .copyTo(tmpBackupPath, true));
-        Path amDir = tmpBackupPath.findFile("AppManager");
-        assertTrue(amDir.exists());
+        Path amDir = copyBackupsForDeletion();
         new AppDb().loadInstalledOrBackedUpApplications(ContextUtils.getContext());
         BackupManager bm = new BackupManager();
         BatchBackupOptions options = new BatchBackupOptions(1110, null, null);
@@ -274,11 +285,7 @@ public class BackupManagerTest {
 
     @Test
     public void testDeleteV4DefaultAsCustom() throws IOException, BackupException {
-        Prefs.Storage.setVolumePath(tmpBackupPath.getUri().toString());
-        assertNotNull(rscBackupPath.findFile("AppManager")
-                .copyTo(tmpBackupPath, true));
-        Path amDir = tmpBackupPath.findFile("AppManager");
-        assertTrue(amDir.exists());
+        Path amDir = copyBackupsForDeletion();
         BackupManager bm = new BackupManager();
         DeleteOpOptions options = new DeleteOpOptions("dnsfilter.android", 0, new String[]{"dnsfilter.android/0"});
         bm.deleteBackup(options);
@@ -289,11 +296,7 @@ public class BackupManagerTest {
 
     @Test
     public void testDeleteV4DefaultRelativeDirBatchOps() throws IOException, BackupException {
-        Prefs.Storage.setVolumePath(tmpBackupPath.getUri().toString());
-        assertNotNull(rscBackupPath.findFile("AppManager")
-                .copyTo(tmpBackupPath, true));
-        Path amDir = tmpBackupPath.findFile("AppManager");
-        assertTrue(amDir.exists());
+        Path amDir = copyBackupsForDeletion();
         new AppDb().loadInstalledOrBackedUpApplications(ContextUtils.getContext());
         BackupManager bm = new BackupManager();
         BatchBackupOptions options = new BatchBackupOptions(1110, null, new String[]{"dnsfilter.android/0"});
@@ -305,11 +308,7 @@ public class BackupManagerTest {
 
     @Test
     public void testDeleteV4Custom() throws IOException, BackupException {
-        Prefs.Storage.setVolumePath(tmpBackupPath.getUri().toString());
-        assertNotNull(rscBackupPath.findFile("AppManager")
-                .copyTo(tmpBackupPath, true));
-        Path amDir = tmpBackupPath.findFile("AppManager");
-        assertTrue(amDir.exists());
+        Path amDir = copyBackupsForDeletion();
         BackupManager bm = new BackupManager();
         DeleteOpOptions options = new DeleteOpOptions("dnsfilter.android", 0, new String[]{"dnsfilter.android/0_test"});
         bm.deleteBackup(options);
@@ -320,11 +319,7 @@ public class BackupManagerTest {
 
     @Test
     public void testDeleteV4CustomRelativeDirBatchOps() throws IOException, BackupException {
-        Prefs.Storage.setVolumePath(tmpBackupPath.getUri().toString());
-        assertNotNull(rscBackupPath.findFile("AppManager")
-                .copyTo(tmpBackupPath, true));
-        Path amDir = tmpBackupPath.findFile("AppManager");
-        assertTrue(amDir.exists());
+        Path amDir = copyBackupsForDeletion();
         new AppDb().loadInstalledOrBackedUpApplications(ContextUtils.getContext());
         BackupManager bm = new BackupManager();
         BatchBackupOptions options = new BatchBackupOptions(1110, null, new String[]{"dnsfilter.android/0_test"});
@@ -336,11 +331,7 @@ public class BackupManagerTest {
 
     @Test
     public void testDeleteV4CustomBackupNameBatchOps() throws IOException, BackupException {
-        Prefs.Storage.setVolumePath(tmpBackupPath.getUri().toString());
-        assertNotNull(rscBackupPath.findFile("AppManager")
-                .copyTo(tmpBackupPath, true));
-        Path amDir = tmpBackupPath.findFile("AppManager");
-        assertTrue(amDir.exists());
+        Path amDir = copyBackupsForDeletion();
         new AppDb().loadInstalledOrBackedUpApplications(ContextUtils.getContext());
         BackupManager bm = new BackupManager();
         BatchBackupOptions options = new BatchBackupOptions(1110, new String[]{"test"}, null);
@@ -352,11 +343,7 @@ public class BackupManagerTest {
 
     @Test
     public void testDeleteV4DefaultAndCustom() throws IOException, BackupException {
-        Prefs.Storage.setVolumePath(tmpBackupPath.getUri().toString());
-        assertNotNull(rscBackupPath.findFile("AppManager")
-                .copyTo(tmpBackupPath, true));
-        Path amDir = tmpBackupPath.findFile("AppManager");
-        assertTrue(amDir.exists());
+        Path amDir = copyBackupsForDeletion();
         BackupManager bm = new BackupManager();
         DeleteOpOptions options = new DeleteOpOptions("dnsfilter.android", 0, new String[]{"dnsfilter.android/0", "dnsfilter.android/0_test"});
         bm.deleteBackup(options);
@@ -366,11 +353,7 @@ public class BackupManagerTest {
 
     @Test
     public void testDeleteV4DefaultAndCustomRelativeDirsBatchOps() throws IOException, BackupException {
-        Prefs.Storage.setVolumePath(tmpBackupPath.getUri().toString());
-        assertNotNull(rscBackupPath.findFile("AppManager")
-                .copyTo(tmpBackupPath, true));
-        Path amDir = tmpBackupPath.findFile("AppManager");
-        assertTrue(amDir.exists());
+        Path amDir = copyBackupsForDeletion();
         new AppDb().loadInstalledOrBackedUpApplications(ContextUtils.getContext());
         BackupManager bm = new BackupManager();
         BatchBackupOptions options = new BatchBackupOptions(1110, null, new String[]{"dnsfilter.android/0", "dnsfilter.android/0_test"});
@@ -381,11 +364,7 @@ public class BackupManagerTest {
 
     @Test
     public void testDeleteV4DefaultAndCustomBackupNamesBatchOps() throws IOException, BackupException {
-        Prefs.Storage.setVolumePath(tmpBackupPath.getUri().toString());
-        assertNotNull(rscBackupPath.findFile("AppManager")
-                .copyTo(tmpBackupPath, true));
-        Path amDir = tmpBackupPath.findFile("AppManager");
-        assertTrue(amDir.exists());
+        Path amDir = copyBackupsForDeletion();
         new AppDb().loadInstalledOrBackedUpApplications(ContextUtils.getContext());
         BackupManager bm = new BackupManager();
         BatchBackupOptions options = new BatchBackupOptions(1110, new String[]{null, "test"}, null);

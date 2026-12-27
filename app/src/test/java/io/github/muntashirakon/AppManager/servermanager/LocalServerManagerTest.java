@@ -2,6 +2,7 @@
 
 package io.github.muntashirakon.AppManager.servermanager;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -100,7 +101,7 @@ public class LocalServerManagerTest {
                     TimeUnit.MILLISECONDS);
             fail("Expected a SocketTimeoutException");
         } catch (SocketTimeoutException expected) {
-            assertTrue(expected.getMessage().contains("start-server"));
+            assertEquals("Timed out waiting for ADB command", expected.getMessage());
         }
     }
 
