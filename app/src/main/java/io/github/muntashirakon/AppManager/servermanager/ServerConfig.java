@@ -72,7 +72,7 @@ public final class ServerConfig {
     @NonNull
     public static File getAppManagerStoragePath() throws SecurityException {
         File externalStorage = Environment.getExternalStorageDirectory();
-        File appManagerDir = new File(externalStorage, "AppManager");
+        File appManagerDir = new File(externalStorage, BuildConfig.APPLICATION_ID);
         if (!appManagerDir.exists()) {
             appManagerDir.mkdirs();
         }
