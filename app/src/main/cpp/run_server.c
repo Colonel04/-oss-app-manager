@@ -123,10 +123,10 @@ int main(int argc, char *argv[]) {
     snprintf(am_jar_fallbacks[1], sizeof(am_jar_fallbacks[1]),
              "/storage/emulated/%s/Android/data/%s/cache/%s",
              user_id, app_id, am_jar_name);
-    snprintf(am_jar_fallbacks[2], sizeof(am_jar_fallbacks[2]), "/sdcard/AppManager/%s",
-             am_jar_name);
-    snprintf(am_jar_fallbacks[3], sizeof(am_jar_fallbacks[3]), "/storage/emulated/%s/AppManager/%s",
-             user_id,
+    snprintf(am_jar_fallbacks[2], sizeof(am_jar_fallbacks[2]), "/sdcard/%s/%s",
+             app_id, am_jar_name);
+    snprintf(am_jar_fallbacks[3], sizeof(am_jar_fallbacks[3]), "/storage/emulated/%s/%s/%s",
+             user_id, app_id,
              am_jar_name);
 
     char main_jar_fallbacks[4][512];
@@ -136,10 +136,10 @@ int main(int argc, char *argv[]) {
     snprintf(main_jar_fallbacks[1], sizeof(main_jar_fallbacks[1]),
              "/storage/emulated/%s/Android/data/%s/cache/%s",
              user_id, app_id, main_jar_name);
-    snprintf(main_jar_fallbacks[2], sizeof(main_jar_fallbacks[2]), "/sdcard/AppManager/%s",
-             main_jar_name);
-    snprintf(main_jar_fallbacks[3], sizeof(main_jar_fallbacks[3]), "/storage/emulated/%s/AppManager/%s",
-             user_id,
+    snprintf(main_jar_fallbacks[2], sizeof(main_jar_fallbacks[2]), "/sdcard/%s/%s",
+             app_id, main_jar_name);
+    snprintf(main_jar_fallbacks[3], sizeof(main_jar_fallbacks[3]), "/storage/emulated/%s/%s/%s",
+             user_id, app_id,
              main_jar_name);
 
     uid_t uid = getuid();
@@ -192,7 +192,7 @@ int main(int argc, char *argv[]) {
     }
 
     printf("Resolved Jar path: %s\n", resolved_am_jar_path);
-    printf("Args: %s\n", args_buf);
+    /* Do not log server authentication arguments. */
 
     // Execute app_process
     if (setenv("CLASSPATH", exec_jar_path, 1) != 0) {
