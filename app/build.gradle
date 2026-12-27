@@ -11,7 +11,7 @@ android {
     buildToolsVersion = build_tools
 
     defaultConfig {
-        applicationId 'io.github.muntashirakon.AppManager'
+        applicationId 'com.boss.appmanager'
         minSdk min_sdk
         targetSdk target_sdk
         versionCode 451
@@ -33,26 +33,17 @@ android {
         buildConfigField "long", "BUILD_TIME_MILLIS", "${buildTime()}"
     }
 
-    signingConfigs {
-        debug {
-            storeFile file('dev_keystore.jks')
-            storePassword 'kJCp!Bda#PBdN2RLK%yMK@hatq&69E'
-            keyPassword 'kJCp!Bda#PBdN2RLK%yMK@hatq&69E'
-            keyAlias 'key0'
-        }
-    }
 
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            resValue "string", "app_name", "App Manager"
+            resValue "string", "app_name", "Boss App Manager"
         }
         debug {
             applicationIdSuffix '.debug'
             versionNameSuffix '-DEBUG'
-            signingConfig signingConfigs.debug
-            resValue "string", "app_name", "AM Debug"
+            resValue "string", "app_name", "Boss AM Debug"
         }
     }
     lint {
