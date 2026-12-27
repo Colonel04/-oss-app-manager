@@ -184,7 +184,7 @@ class LocalServerManager {
         }
         // Check if the server is still active
         if (LocalServer.alive(mContext)) {
-            // Server still active, need to run killall am_local_server
+            // Server still active, need to run killall boss_am_server
             try {
                 stopServer();
             } catch (Exception e) {

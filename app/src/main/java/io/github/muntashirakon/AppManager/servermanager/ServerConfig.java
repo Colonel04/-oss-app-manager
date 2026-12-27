@@ -48,8 +48,8 @@ public final class ServerConfig {
             File externalCachePath = FileUtils.getExternalCachePath(context);
             File externalCacheAmJar = new File(externalCachePath, Constants.JAR_NAME);
             File externalCacheMainJar = new File(externalCachePath, Constants.MAIN_JAR_NAME);
-            AssetsUtils.copyFile(context, Constants.JAR_NAME, externalCacheAmJar, force);
-            AssetsUtils.copyFile(context, Constants.MAIN_JAR_NAME, externalCacheMainJar, force);
+            AssetsUtils.copyFile(context, Constants.JAR_ASSET_NAME, externalCacheAmJar, force);
+            AssetsUtils.copyFile(context, Constants.MAIN_JAR_ASSET_NAME, externalCacheMainJar, force);
             FileUtils.chmod644(externalCacheAmJar);
             FileUtils.chmod644(externalCacheMainJar);
         } catch (Exception e) {
@@ -60,8 +60,8 @@ public final class ServerConfig {
             File amPath = getAppManagerStoragePath();
             File externalAmJar = new File(amPath, Constants.JAR_NAME);
             File externalMainJar = new File(amPath, Constants.MAIN_JAR_NAME);
-            AssetsUtils.copyFile(context, Constants.JAR_NAME, externalAmJar, force);
-            AssetsUtils.copyFile(context, Constants.MAIN_JAR_NAME, externalMainJar, force);
+            AssetsUtils.copyFile(context, Constants.JAR_ASSET_NAME, externalAmJar, force);
+            AssetsUtils.copyFile(context, Constants.MAIN_JAR_ASSET_NAME, externalMainJar, force);
             FileUtils.chmod644(externalAmJar);
             FileUtils.chmod644(externalMainJar);
         } catch (Exception e) {

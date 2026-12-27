@@ -9,7 +9,7 @@
 #include <fcntl.h>
 #include <errno.h>
 
-#define SERVER_NAME "am_local_server"
+#define SERVER_NAME "boss_am_server"
 #define JAR_MAIN_CLASS "io.github.muntashirakon.AppManager.server.ServerRunner"
 #define TMP_PATH "/data/local/tmp"
 
