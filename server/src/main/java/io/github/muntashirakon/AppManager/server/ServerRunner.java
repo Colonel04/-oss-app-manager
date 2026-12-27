@@ -12,7 +12,6 @@ import androidx.annotation.NonNull;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.Objects;
 
 import io.github.muntashirakon.AppManager.server.common.ConfigParams;
@@ -44,7 +43,6 @@ public final class ServerRunner {
     public static void main(String[] args) {
         try {
             FLog.writeLog = true;
-            FLog.log("Arguments: " + Arrays.toString(args));
             if (args == null || args.length == 0) {
                 return;
             }
@@ -78,7 +76,6 @@ public final class ServerRunner {
             LifecycleAgent.sServerInfo.startRealTime = SystemClock.elapsedRealtime();
             // Print debug
             System.out.println("UID: " + configParams.getUid() + ", UID: " + Process.myUid());
-            System.out.println("Params: " + configParams);
             // Kill old server if requested
             if (oldPid != -1) {
                 killOldServer(oldPid);
