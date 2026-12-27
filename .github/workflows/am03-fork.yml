@@ -1,8 +1,7 @@
-name: AM03 Independent Fork
+name: AM03 Storage Isolation
 on:
   push:
-    branches: [am03-independent-fork]
-    paths: ['.github/workflows/am03-fork.yml']
+    branches: [am03-storage-isolation]
   workflow_dispatch:
 permissions:
   contents: read
@@ -57,12 +56,12 @@ jobs:
           git diff --cached --exit-code
       - uses: actions/upload-artifact@v4
         with:
-          name: AM03-independent-fork
+          name: AM03-storage-isolation
           path: baseline-artifacts/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: AM03-build-diagnostics
+          name: AM03-storage-diagnostics
           path: baseline-build.log
           if-no-files-found: warn
