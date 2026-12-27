@@ -200,7 +200,6 @@ class LocalServerManager {
              OutputStream os = adbStream.openOutputStream()) {
             // ADB may require a fallback method
             String command = ServerConfig.getServerRunnerCommand();
-            Log.d(TAG, "useAdbStartServer: %s", command);
             executeAdbCommand(is, os, command, "Success!", 1, TimeUnit.MINUTES);
         }
         Log.d(TAG, "useAdbStartServer: Server has started.");
@@ -237,13 +236,12 @@ class LocalServerManager {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
                 String response;
                 while ((response = reader.readLine()) != null) {
-                    Log.d(TAG, "RESPONSE: %s", response);
                     if (response.startsWith(successPrefix)) {
                         commandSucceeded.set(true);
                         break;
                     }
                     if (response.startsWith("Error!")) {
-                        readFailure.set(new IOException(response));
+                        readFailure.set(new IOException("ADB command reported an error"));
                         break;
                     }
                 }
@@ -259,7 +257,7 @@ class LocalServerManager {
             outputStream.write((command + "\n").getBytes(StandardCharsets.UTF_8));
             outputStream.flush();
             if (!commandWatcher.await(timeout, timeoutUnit)) {
-                throw new SocketTimeoutException("Timed out waiting for ADB command: " + command);
+                throw new SocketTimeoutException("Timed out waiting for ADB command");
             }
             if (!commandSucceeded.get()) {
                 Throwable failure = readFailure.get();
@@ -277,10 +275,8 @@ class LocalServerManager {
         }
         String command = ServerConfig.getServerRunnerCommand();
         // + "\n" + "supolicy --live 'allow qti_init_shell zygote_exec file execute'";
-        Log.d(TAG, "useRootStartServer: %s", command);
         Runner.Result result = Runner.runCommand(command);
 
-        Log.d(TAG, "useRootStartServer: %s", result.getOutput());
         if (!result.isSuccessful()) {
             throw new Exception("Could not start server.");
         }
