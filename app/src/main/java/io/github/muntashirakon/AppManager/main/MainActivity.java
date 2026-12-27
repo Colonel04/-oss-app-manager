@@ -49,6 +49,7 @@ import java.util.List;
 import io.github.muntashirakon.AppManager.BaseActivity;
 import io.github.muntashirakon.AppManager.BuildConfig;
 import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.plugins.AnalysisPlugins;
 import io.github.muntashirakon.AppManager.apk.behavior.FreezeUnfreeze;
 import io.github.muntashirakon.AppManager.apk.dexopt.DexOptDialog;
 import io.github.muntashirakon.AppManager.apk.list.ListExporter;
@@ -325,6 +326,8 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                 showProgressIndicator(true);
                 viewModel.loadApplicationItems();
             }
+        } else if (id == R.id.action_plugin_manager) {
+            AnalysisPlugins.manage(this);
         } else if (id == R.id.action_settings) {
             Intent settingsIntent = SettingsActivity.getSettingsIntent(this);
             startActivity(settingsIntent);

@@ -5,6 +5,17 @@ plugins {
     id('dev.rikka.tools.refine') version "${refine_version}"
 }
 
+// Public trust anchors are reviewed with the source, never supplied by a discovered app.
+def analysisPins = file('analysis-signers.txt').readLines('UTF-8')
+        .collect { it.trim() }.findAll { it && !it.startsWith('#') }
+def analysisPackages = new HashSet<String>()
+analysisPins.each { entry ->
+    if (!(entry ==~ /[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+ [0-9a-f]{64}/)
+            || !analysisPackages.add(entry.split(' ')[0])) {
+        throw new GradleException("Malformed or duplicate analysis signer")
+    }
+}
+
 android {
     namespace 'io.github.muntashirakon.AppManager'
     compileSdk compile_sdk
@@ -12,6 +23,7 @@ android {
 
     defaultConfig {
         applicationId 'com.boss.appmanager.dev'
+        buildConfigField "String", "ANALYSIS_SIGNERS", '"' + analysisPins.join(',') + '"'
         minSdk min_sdk
         targetSdk target_sdk
         versionCode 451

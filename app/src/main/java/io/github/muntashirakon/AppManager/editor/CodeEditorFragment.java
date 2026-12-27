@@ -51,6 +51,7 @@ import java.util.Objects;
 import java.util.regex.PatternSyntaxException;
 
 import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.plugins.AnalysisPlugins;
 import io.github.muntashirakon.AppManager.app.AndroidFragment;
 import io.github.muntashirakon.AppManager.fm.FmProvider;
 import io.github.muntashirakon.AppManager.intercept.IntentCompat;
@@ -554,6 +555,7 @@ public class CodeEditorFragment extends AndroidFragment implements MenuProvider 
     @Override
     public void onCreateMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
         inflater.inflate(R.menu.activity_code_editor_actions, menu);
+        menu.findItem(R.id.action_plugin_analyze).setVisible(mViewModel.canGenerateJava());
         mSaveMenu = menu.findItem(R.id.action_save);
         mUndoMenu = menu.findItem(R.id.action_undo);
         mRedoMenu = menu.findItem(R.id.action_redo);
@@ -565,6 +567,12 @@ public class CodeEditorFragment extends AndroidFragment implements MenuProvider 
     @Override
     public boolean onMenuItemSelected(@NonNull MenuItem item) {
         int id = item.getItemId();
+        if (id == R.id.action_plugin_analyze && mEditor != null && mViewModel.canGenerateJava()) {
+            Cursor cursor = mEditor.getCursor();
+            AnalysisPlugins.editor(requireActivity(), mEditor.getText(), mOptions.uri,
+                    cursor.getLeft(), cursor.getRight());
+            return true;
+        }
         if (id == R.id.action_undo) {
             if (mEditor != null && mEditor.canUndo()) {
                 mEditor.undo();

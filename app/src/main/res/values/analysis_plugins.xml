@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="plugin_manager">Analysis plugin manager</string>
+    <string name="plugin_analyze">Analyze Smali externally…</string>
+    <string name="plugin_choose_class">Choose a class to analyze</string>
+    <string name="plugin_choose">Choose a verified plugin</string>
+    <string name="plugin_none">No verified analysis plugin is enabled. Check installation, protocol support and certificate approval in the plugin manager.</string>
+    <string name="plugin_status">%1$s\n%2$s · %3$s · %4$s · %5$s</string>
+    <string name="plugin_installed">Installed</string>
+    <string name="plugin_missing">Unavailable</string>
+    <string name="plugin_compatible">Protocol v1</string>
+    <string name="plugin_incompatible">Incompatible</string>
+    <string name="plugin_verified">Verified</string>
+    <string name="plugin_unverified">Unverified</string>
+    <string name="plugin_enabled">Enabled</string>
+    <string name="plugin_disabled">Disabled</string>
+    <string name="plugin_enable">Enable plugin</string>
+    <string name="plugin_disable">Disable plugin</string>
+    <string name="plugin_blocked">Requires one compatible Android activity and an independently approved signing certificate. Installing an app alone does not establish trust.</string>
+    <string name="plugin_approval">Enabling this plugin allows it to be selected. Each transfer requires separate confirmation.</string>
+    <string name="plugin_send_title">Send one Smali class?</string>
+    <string name="plugin_send">Send class</string>
+    <string name="plugin_disclosure">Recipient: %1$s\n\nClass: %2$s\nAPK: %3$s\nDEX: %4$s\n\nSend the entire displayed Smali class, including edits, plus available APK digest and selection offsets. The recipient can retain or redistribute a copy. The one-use link expires in 60 seconds.</string>
+    <string name="plugin_unknown">Unavailable</string>
+    <string name="plugin_error">Cannot send this class. Check the plugin and the Smali class declaration. The source must fit within 256 KiB.</string>
+</resources>

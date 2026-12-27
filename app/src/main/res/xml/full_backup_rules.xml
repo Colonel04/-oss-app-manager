@@ -9,4 +9,5 @@
 
     <include domain="sharedpref" path="." />
     <exclude domain="sharedpref" path="WebViewChromiumPrefs.xml" />
+    <exclude domain="sharedpref" path="analysis-plugins.xml" />
 </full-backup-content>

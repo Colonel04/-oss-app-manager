@@ -43,6 +43,14 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
     <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
 
+    <queries>
+        <package android:name="com.smaliworkspace.android" />
+        <intent>
+            <action android:name="com.boss.appmanager.analysis.ANALYZE_SMALI" />
+            <data android:mimeType="application/vnd.boss.smali+json" />
+        </intent>
+    </queries>
+
     <application
         android:name=".AppManager"
         android:allowBackup="true"
@@ -1379,6 +1387,14 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+
+        <provider
+            android:name=".plugins.AnalysisProvider"
+            android:authorities="${applicationId}.analysis"
+            android:exported="false"
+            android:grantUriPermissions="false">
+            <grant-uri-permission android:pathPrefix="/v1/" />
+        </provider>
 
         <provider
             android:name=".fm.FmProvider"

@@ -49,4 +49,8 @@
         android:title="@string/share"
         app:showAsAction="never" />
 
+    <item
+        android:id="@+id/action_plugin_analyze"
+        android:title="@string/plugin_analyze"
+        app:showAsAction="never" />
 </menu>

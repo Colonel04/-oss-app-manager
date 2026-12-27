@@ -22,6 +22,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringWriter;
+import java.io.Writer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -31,6 +32,19 @@ import io.github.muntashirakon.AppManager.BuildConfig;
 
 // FIXME: 8/2/22 Add support for lower SDKs by fixing Smali/Baksmali
 public class DexClasses implements Closeable {
+    private final HashMap<String, String> mDexEntries = new HashMap<>();
+    private String mSourcePackage;
+    private String mSourceDigest;
+
+    public void setSourceIdentity(String packageName, String sha256) {
+        mSourcePackage = packageName;
+        mSourceDigest = sha256;
+    }
+
+    public String getSourcePackage() { return mSourcePackage; }
+    public String getSourceDigest() { return mSourceDigest; }
+    public String getDexEntry(String name) { return mDexEntries.get(name); }
+
     private final HashMap<String, ClassDef> mClassNameClassDefMap = new HashMap<>();
     private final HashMap<String, List<String>> mBaseClassNestedClassMap = new HashMap<>();
     // TODO: 18/10/21 Load frameworks.jar and add its dex files as options.classPath
@@ -66,6 +80,7 @@ public class DexClasses implements Closeable {
                     name = name.substring(1).replace('/', '.');
                 }
                 mClassNameClassDefMap.put(name, classDef);
+                mDexEntries.put(name, dexEntryName);
                 String baseClass = DexUtils.getClassNameWithoutInnerClasses(name);
                 List<String> classes = mBaseClassNestedClassMap.get(baseClass);
                 if (classes == null) {
@@ -176,6 +191,25 @@ public class DexClasses implements Closeable {
         } catch (IOException e) {
             throw new ClassNotFoundException(e.getMessage(), e);
         }
+    }
+
+    // Bound rendering before allocating an entire disassembly for an external transfer.
+    public String getLimitedClassContents(String name, int limit) throws ClassNotFoundException, IOException {
+        StringBuilder text = new StringBuilder();
+        Writer bounded = new Writer() {
+            @Override
+            public void write(char[] chars, int offset, int count) throws IOException {
+                if (count > limit - text.length()) throw new IOException("Class too large");
+                text.append(chars, offset, count);
+            }
+
+            @Override public void flush() {}
+            @Override public void close() {}
+        };
+        try (BaksmaliWriter writer = new BaksmaliWriter(bounded)) {
+            new ClassDefinition(mOptions, getClassDef(name)).writeTo(writer);
+        }
+        return text.toString();
     }
 
     @Override

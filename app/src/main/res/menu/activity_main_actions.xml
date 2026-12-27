@@ -65,4 +65,8 @@
         android:icon="@drawable/ic_settings"
         android:title="@string/app_settings" />
 
+    <item
+        android:id="@+id/action_plugin_manager"
+        android:title="@string/plugin_manager"
+        app:showAsAction="never" />
 </menu>

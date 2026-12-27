@@ -24,6 +24,7 @@ import java.io.FileNotFoundException;
 
 import io.github.muntashirakon.AppManager.BaseActivity;
 import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.plugins.AnalysisPlugins;
 import io.github.muntashirakon.AppManager.apk.installer.PackageInstallerActivity;
 import io.github.muntashirakon.AppManager.fm.FmProvider;
 import io.github.muntashirakon.AppManager.intercept.IntentCompat;
@@ -120,6 +121,9 @@ public class ScannerActivity extends BaseActivity {
         int id = item.getItemId();
         if (id == android.R.id.home) {
             getOnBackPressedDispatcher().onBackPressed();
+            return true;
+        } else if (id == R.id.action_plugin_analyze) {
+            AnalysisPlugins.scan(this, new ViewModelProvider(this).get(ScannerViewModel.class));
             return true;
         } else if (id == R.id.action_install) {
             if (mApkUri != null) {

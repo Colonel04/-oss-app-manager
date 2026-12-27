@@ -212,6 +212,16 @@ public class ScannerViewModel extends AndroidViewModel implements VirusTotal.Ful
         if (fsRoot == null) {
             throw new FileNotFoundException("FS Root not found.");
         }
+        DexFileSystem fs = (DexFileSystem) VirtualFileSystem.getFileSystem(mDexVfsId);
+        if (fs == null) throw new FileNotFoundException();
+        String sha256 = null;
+        Pair<String, String>[] checksums = mApkChecksumsLiveData.getValue();
+        if (checksums != null) {
+            for (Pair<String, String> digest : checksums) {
+                if (DigestUtils.SHA_256.equals(digest.first)) sha256 = digest.second;
+            }
+        }
+        fs.getDexClasses().setSourceIdentity(mPackageName, sha256);
         return fsRoot.findFile(className.replace('.', '/') + ".smali").getUri();
     }
 
