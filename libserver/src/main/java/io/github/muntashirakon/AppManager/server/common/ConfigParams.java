@@ -83,7 +83,6 @@ public final class ConfigParams {
                 "mIsDebug=" + mIsDebug +
                 ", mPath='" + mPath + '\'' +
                 ", mRunInBackground=" + mRunInBackground +
-                ", mToken='" + mToken + '\'' +
                 ", mUid='" + mUid + '\'' +
                 '}';
     }
