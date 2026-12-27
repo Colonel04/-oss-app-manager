@@ -7,6 +7,7 @@ import androidx.annotation.Nullable;
 
 import java.io.Closeable;
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 
@@ -42,7 +43,7 @@ class Server implements Closeable {
             throws IOException {
         mToken = token;
         mLifecycleAgent = lifecycleAgent;
-        mServer = new ServerSocket(port);
+        mServer = new ServerSocket(port, 50, InetAddress.getByName("127.0.0.1"));
         mOnReceiveCallback = onReceiveCallback;
     }
 
