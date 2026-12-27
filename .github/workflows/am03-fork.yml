@@ -1,0 +1,68 @@
+name: AM03 Independent Fork
+on:
+  push:
+    branches: [am03-independent-fork]
+    paths: ['.github/workflows/am03-fork.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Verify source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C scripts/android-debloat-list rev-parse HEAD)" = c9a1db2935b89c342066a4de8179173542c05510
+          test "$(git -C scripts/android-libraries rev-parse HEAD)" = 8fb3919828e9c9f6e75faaaa322c5af59c6d05fa
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: '21'
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Install SDK
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.1.0" "ndk;27.0.12077973" "cmake;3.22.1"
+          sdkmanager --list_installed
+      - name: Build
+        run: |
+          set -o pipefail
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace --info 2>&1 | tee baseline-build.log
+      - name: Verify APKs
+        run: |
+          set -euo pipefail
+          mkdir -p baseline-artifacts
+          find app/build/outputs/apk/debug -name '*.apk' -type f -exec cp {} baseline-artifacts/ \;
+          cd baseline-artifacts
+          for apk in *.apk; do
+            "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose --print-certs "$apk"
+            "$ANDROID_HOME/build-tools/36.1.0/aapt" dump badging "$apk" | grep -F "package: name='com.boss.appmanager.debug'"
+          done
+          sha256sum *.apk > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Verify tracked source
+        run: |
+          git diff --exit-code
+          git diff --cached --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AM03-independent-fork
+          path: baseline-artifacts/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: AM03-build-diagnostics
+          path: baseline-build.log
+          if-no-files-found: warn
