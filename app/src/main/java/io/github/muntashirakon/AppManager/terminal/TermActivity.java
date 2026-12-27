@@ -38,6 +38,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import io.github.muntashirakon.AppManager.BaseActivity;
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.compat.ProcessCompat;
 import io.github.muntashirakon.AppManager.logs.Log;
@@ -59,6 +60,10 @@ public class TermActivity extends BaseActivity {
 
     @Override
     protected void onAuthenticated(@Nullable Bundle savedInstanceState) {
+        if (!PrivilegePolicy.allowed()) {
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_term);
         setSupportActionBar(findViewById(R.id.toolbar));
         mCommandInput = findViewById(R.id.command_input);

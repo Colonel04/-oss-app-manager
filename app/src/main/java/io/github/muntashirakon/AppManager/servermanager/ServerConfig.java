@@ -23,6 +23,7 @@ import java.security.SecureRandom;
 import java.util.Locale;
 
 import io.github.muntashirakon.AppManager.BuildConfig;
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.misc.NoOps;
 import io.github.muntashirakon.AppManager.server.common.Constants;
@@ -42,6 +43,7 @@ public final class ServerConfig {
     @WorkerThread
     @NoOps
     public static void init(@NonNull Context context) throws IOException {
+        PrivilegePolicy.requireAllowed();
         // Setup paths
         boolean force = BuildConfig.DEBUG;
         try {
@@ -82,6 +84,7 @@ public final class ServerConfig {
     @AnyThread
     @NonNull
     public static String getServerRunnerCommand() throws IndexOutOfBoundsException {
+        PrivilegePolicy.requireAllowed();
         // Fetch the extracted directory
         String libDir = ContextUtils.getContext().getApplicationInfo().nativeLibraryDir;
         File executable = new File(libDir, "librun_server.so");
@@ -117,6 +120,7 @@ public final class ServerConfig {
     @AnyThread
     @NonNull
     public static String getLocalToken() {
+        PrivilegePolicy.requireAllowed();
         String token = sPreferences.getString(LOCAL_TOKEN, null);
         if (TextUtils.isEmpty(token)) {
             token = generateToken();

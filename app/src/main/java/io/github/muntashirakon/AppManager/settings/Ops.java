@@ -42,6 +42,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
 
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.adb.AdbConnectionManager;
 import io.github.muntashirakon.AppManager.adb.AdbPairingService;
@@ -130,18 +131,18 @@ public class Ops {
 
     @AnyThread
     public static int getWorkingUid() {
-        return sWorkingUid;
+        return PrivilegePolicy.allowed() ? sWorkingUid : Process.myUid();
     }
 
     @AnyThread
     public static void setWorkingUid(int newUid) {
-        sWorkingUid = newUid;
+        sWorkingUid = PrivilegePolicy.allowed() ? newUid : Process.myUid();
     }
 
     @AnyThread
     public static int getWorkingUidOrRoot() {
         int uid = getWorkingUid();
-        if (uid != ROOT_UID && sDirectRoot) {
+        if (uid != ROOT_UID && isDirectRoot()) {
             return ROOT_UID;
         }
         return uid;
@@ -158,7 +159,7 @@ public class Ops {
      */
     @AnyThread
     public static boolean isDirectRoot() {
-        return sDirectRoot;
+        return PrivilegePolicy.allowed() && sDirectRoot;
     }
 
     /**
@@ -166,7 +167,7 @@ public class Ops {
      */
     @AnyThread
     public static boolean isSystem() {
-        return sIsSystem;
+        return PrivilegePolicy.allowed() && sIsSystem;
     }
 
     /**
@@ -174,7 +175,7 @@ public class Ops {
      */
     @AnyThread
     public static boolean isAdb() {
-        return sIsAdb;
+        return PrivilegePolicy.allowed() && sIsAdb;
     }
 
     /**
@@ -229,6 +230,7 @@ public class Ops {
 
     @NoOps
     public static String getMode() {
+        if (!PrivilegePolicy.allowed()) return MODE_NO_ROOT;
         String mode = AppPref.getString(AppPref.PrefKey.PREF_MODE_OF_OPS_STR);
         // Backward compatibility for v2.6.0
         if (mode.equals("adb")) {
@@ -253,6 +255,7 @@ public class Ops {
         if (!isValidMode(newMode)) {
             throw new IllegalArgumentException("Unknown mode of operation: " + newMode);
         }
+        if (!MODE_NO_ROOT.equals(newMode)) PrivilegePolicy.requireAllowed();
         AppPref.set(AppPref.PrefKey.PREF_MODE_OF_OPS_STR, newMode);
         if (!MODE_ADB_WIFI.equals(newMode)) {
             Context context = ContextUtils.getContext();
@@ -288,6 +291,11 @@ public class Ops {
 
     @Status
     private static int initLocked(@NonNull Context context, boolean force) {
+        if (!PrivilegePolicy.allowed()) {
+            fallbackToNoRoot(context);
+            AppPref.set(AppPref.PrefKey.PREF_MODE_OF_OPS_STR, MODE_NO_ROOT);
+            return STATUS_SUCCESS;
+        }
         String mode = getMode();
         sDirectRoot = hasRoot();
         if (MODE_AUTO.equals(mode)) {
@@ -370,6 +378,7 @@ public class Ops {
     @AnyThread
     @NoOps
     public static boolean hasRoot() {
+        if (!PrivilegePolicy.allowed()) return false;
         return RunnerUtils.isRootGiven();
     }
 
@@ -487,6 +496,10 @@ public class Ops {
     @NoOps // Although we've used Ops checks, its overall usage does not affect anything
     public static void connectWirelessDebugging(@NonNull FragmentActivity activity,
                                                 @NonNull AdbConnectionInterface callback) {
+        if (!PrivilegePolicy.allowed()) {
+            callback.onStatusReceived(STATUS_FAILURE);
+            return;
+        }
         DialogTitleBuilder builder = new DialogTitleBuilder(activity)
                 .setTitle(R.string.manual_wireless_debugging_title)
                 .setEndIcon(R.drawable.ic_open_in_new, v -> {
@@ -511,6 +524,7 @@ public class Ops {
     @NoOps // Although we've used Ops checks, its overall usage does not affect anything
     @Status
     public static int autoConnectWirelessDebugging(@NonNull Context context) {
+        if (!PrivilegePolicy.allowed()) return STATUS_FAILURE;
         sTransitionLock.lock();
         try {
             return autoConnectWirelessDebuggingLocked(context);
@@ -542,6 +556,7 @@ public class Ops {
     @NoOps // Although we've used Ops checks, its overall usage does not affect anything
     @Status
     public static int connectAdb(@NonNull Context context, int port, @Status int returnCodeOnFailure) {
+        if (!PrivilegePolicy.allowed()) return STATUS_FAILURE;
         sTransitionLock.lock();
         try {
             return connectAdbLocked(context, port, returnCodeOnFailure);
@@ -574,6 +589,10 @@ public class Ops {
     @NoOps
     public static void connectAdbInput(@NonNull FragmentActivity activity,
                                        @NonNull AdbConnectionInterface callback) {
+        if (!PrivilegePolicy.allowed()) {
+            callback.onStatusReceived(STATUS_FAILURE);
+            return;
+        }
         new TextInputDialogBuilder(activity, R.string.port_number)
                 .setTitle(R.string.wireless_debugging)
                 .setInputText(String.valueOf(ServerConfig.getAdbPort()))
@@ -605,6 +624,10 @@ public class Ops {
     @NoOps
     public static void pairAdbInput(@NonNull FragmentActivity activity,
                                     @NonNull AdbConnectionInterface callback) {
+        if (!PrivilegePolicy.allowed()) {
+            callback.onStatusReceived(STATUS_FAILURE);
+            return;
+        }
         if (!isAdbPairingNotificationAvailable(activity)) {
             if (isMultiWindowPairingAvailable(activity)) {
                 showMultiWindowPairingInstructions(activity, callback);
@@ -836,6 +859,7 @@ public class Ops {
     @RequiresApi(Build.VERSION_CODES.R)
     @Status
     public static int pairAdb(@NonNull Context context) {
+        if (!PrivilegePolicy.allowed()) return STATUS_FAILURE;
         sTransitionLock.lock();
         try {
             return pairAdbLocked(context);

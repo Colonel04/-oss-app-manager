@@ -13,6 +13,7 @@ import java.io.InputStream;
 import io.github.muntashirakon.AppManager.IAMService;
 import io.github.muntashirakon.AppManager.IRemoteShell;
 import io.github.muntashirakon.AppManager.IShellResult;
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.ipc.LocalServices;
 import io.github.muntashirakon.AppManager.logs.Log;
 import io.github.muntashirakon.AppManager.utils.ParcelFileDescriptorUtil;
@@ -28,6 +29,7 @@ class PrivilegedShell extends Runner {
     @NonNull
     @Override
     protected synchronized Result runCommand() {
+        PrivilegePolicy.requireAllowed();
         try {
             IAMService amService = LocalServices.getAmService();
             IRemoteShell shell = amService.getShell(commands.toArray(new String[0]));

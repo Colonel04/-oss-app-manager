@@ -27,7 +27,7 @@ public class AppManager extends Application {
     static {
         Shell.enableVerboseLogging = BuildConfig.DEBUG;
         Shell.setDefaultBuilder(Shell.Builder.create()
-                .setFlags(Shell.FLAG_MOUNT_MASTER)
+                .setFlags(PrivilegePolicy.allowed() ? Shell.FLAG_MOUNT_MASTER : Shell.FLAG_NON_ROOT_SHELL)
                 .setTimeout(10));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             // We don't rely on the system to detect a zip slip attack

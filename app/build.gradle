@@ -71,6 +71,8 @@ android {
         }
     }
     aaptOptions {
+        // Do not ship privileged launch payloads, including leftovers from earlier builds.
+        ignoreAssetsPatterns.addAll(['am.jar', 'main.jar'])
         noCompress 'jar', 'sh'
     }
     testOptions {
@@ -87,6 +89,7 @@ android {
     }
     packagingOptions {
         jniLibs {
+            excludes += ['**/librun_server.so']
             useLegacyPackaging true
         }
         resources {

@@ -27,6 +27,7 @@ import org.robolectric.shadows.ShadowNetwork;
 import org.robolectric.shadows.ShadowNetworkCapabilities;
 
 import io.github.muntashirakon.AppManager.settings.Ops;
+import io.github.muntashirakon.AppManager.utils.AppPref;
 import io.github.muntashirakon.AppManager.adb.AdbPairingService;
 
 @RunWith(RobolectricTestRunner.class)
@@ -86,7 +87,8 @@ public class WifiWaitServiceTest {
 
     @Test
     public void changingAwayFromWirelessAdbStopsWaitService() {
-        Ops.setMode(Ops.MODE_ADB_WIFI);
+        // Simulate an upgrade with wireless ADB persisted by an older version.
+        AppPref.set(AppPref.PrefKey.PREF_MODE_OF_OPS_STR, Ops.MODE_ADB_WIFI);
         assertEquals(null, mShadowApplication.getNextStoppedService());
 
         Ops.setMode(Ops.MODE_NO_ROOT);
@@ -100,13 +102,17 @@ public class WifiWaitServiceTest {
     public void manifestUsesOnlySpecialUseForegroundServiceType() throws Exception {
         ComponentName component = new ComponentName(mApplication, WifiWaitService.class);
         ServiceInfo serviceInfo = mApplication.getPackageManager().getServiceInfo(
-                component, PackageManager.ComponentInfoFlags.of(PackageManager.GET_META_DATA));
+                component, PackageManager.ComponentInfoFlags.of(PackageManager.GET_META_DATA | PackageManager.MATCH_DISABLED_COMPONENTS));
 
+        assertFalse(serviceInfo.enabled);
+        assertFalse(serviceInfo.exported);
         assertEquals(ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE, serviceInfo.getForegroundServiceType());
 
         ComponentName pairingComponent = new ComponentName(mApplication, AdbPairingService.class);
         ServiceInfo pairingServiceInfo = mApplication.getPackageManager().getServiceInfo(
-                pairingComponent, PackageManager.ComponentInfoFlags.of(PackageManager.GET_META_DATA));
+                pairingComponent, PackageManager.ComponentInfoFlags.of(PackageManager.GET_META_DATA | PackageManager.MATCH_DISABLED_COMPONENTS));
+        assertFalse(pairingServiceInfo.enabled);
+        assertFalse(pairingServiceInfo.exported);
         assertEquals(ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
                 pairingServiceInfo.getForegroundServiceType());
     }

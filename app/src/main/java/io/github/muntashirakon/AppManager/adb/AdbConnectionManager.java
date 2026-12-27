@@ -18,6 +18,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.crypto.ks.KeyPair;
 import io.github.muntashirakon.AppManager.crypto.ks.KeyStoreManager;
 import io.github.muntashirakon.AppManager.crypto.ks.KeyStoreUtils;
@@ -40,6 +41,7 @@ public class AdbConnectionManager extends AbsAdbConnectionManager {
     });
 
     public static synchronized AdbConnectionManager getInstance() throws Exception {
+        PrivilegePolicy.requireAllowed();
         if (sInstance == null) {
             sInstance = new AdbConnectionManager();
         }
@@ -50,6 +52,7 @@ public class AdbConnectionManager extends AbsAdbConnectionManager {
     private final KeyPair mKeyPair;
 
     public AdbConnectionManager() throws Exception {
+        PrivilegePolicy.requireAllowed();
         setApi(Build.VERSION.SDK_INT);
         KeyStoreManager keyStoreManager = KeyStoreManager.getInstance();
         KeyPair keyPair = keyStoreManager.getKeyPairNoThrow(ADB_KEY_ALIAS);

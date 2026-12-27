@@ -28,6 +28,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.ipc.LocalServices;
 import io.github.muntashirakon.AppManager.servermanager.LocalServer;
@@ -140,7 +141,12 @@ public class ModeOfOpsPreference extends Fragment {
                 Utils.copyToClipboard(requireContext(), "command", command);
             }
         });
-        mModel.loadCustomCommands();
+        if (PrivilegePolicy.allowed()) {
+            mModel.loadCustomCommands();
+        } else {
+            changeModeView.setEnabled(false);
+            customCommand0Layout.setVisibility(View.GONE);
+        }
         updateViews();
         // Mode of ops
         mModel.getModeOfOpsStatus().observe(getViewLifecycleOwner(), status -> {

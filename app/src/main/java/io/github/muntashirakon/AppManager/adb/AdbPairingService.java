@@ -28,6 +28,7 @@ import androidx.core.app.RemoteInput;
 import androidx.core.app.ServiceCompat;
 
 import io.github.muntashirakon.AppManager.BuildConfig;
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.logs.Log;
 import io.github.muntashirakon.AppManager.self.SelfPermissions;
@@ -68,6 +69,7 @@ public class AdbPairingService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        if (!PrivilegePolicy.allowed()) return;
         NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
         NotificationChannelCompat notificationChannel = new NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_HIGH)
                 .setName("ADB Pairing")
@@ -87,6 +89,10 @@ public class AdbPairingService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (!PrivilegePolicy.allowed()) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         if (intent == null || intent.getAction() == null) {
             // Invalid intent
             return START_NOT_STICKY;

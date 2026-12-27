@@ -15,6 +15,7 @@ import java.util.concurrent.TimeUnit;
 
 import io.github.muntashirakon.AppManager.BuildConfig;
 import io.github.muntashirakon.AppManager.IAMService;
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.misc.NoOps;
 import io.github.muntashirakon.AppManager.permission.PermissionOverrideManager;
 import io.github.muntashirakon.AppManager.settings.Ops;
@@ -37,6 +38,7 @@ public class LocalServices {
 
     @WorkerThread
     public static void bindServices() throws RemoteException {
+        if (!PrivilegePolicy.allowed()) throw new RemoteException("Privileged services disabled");
         synchronized (sBindLock) {
             unbindServicesIfRunning();
             bindAmService();
@@ -54,6 +56,7 @@ public class LocalServices {
     }
 
     public static boolean alive() {
+        if (!PrivilegePolicy.allowed()) return false;
         synchronized (sAMServiceConnectionWrapper) {
             return sAMServiceConnectionWrapper.isBinderActive();
         }
@@ -75,6 +78,7 @@ public class LocalServices {
     @NonNull
     @NoOps
     public static FileSystemManager getFileSystemManager() throws RemoteException {
+        if (!PrivilegePolicy.allowed()) throw new RemoteException("Privileged services disabled");
         synchronized (sFileSystemServiceConnectionWrapper) {
             try {
                 return FileSystemManager.getRemote(sFileSystemServiceConnectionWrapper.getService());
@@ -104,6 +108,7 @@ public class LocalServices {
     @NonNull
     @NoOps
     public static IAMService getAmService() throws RemoteException {
+        if (!PrivilegePolicy.allowed()) throw new RemoteException("Privileged services disabled");
         synchronized (sAMServiceConnectionWrapper) {
             try {
                 return IAMService.Stub.asInterface(sAMServiceConnectionWrapper.getService());
@@ -116,6 +121,7 @@ public class LocalServices {
     @WorkerThread
     @NoOps
     public static void stopServices() {
+        if (!PrivilegePolicy.allowed()) return;
         synchronized (sAMServiceConnectionWrapper) {
             sAMServiceConnectionWrapper.stopDaemon();
         }
@@ -127,6 +133,7 @@ public class LocalServices {
 
     @MainThread
     public static void unbindServices() {
+        if (!PrivilegePolicy.allowed()) return;
         synchronized (sAMServiceConnectionWrapper) {
             sAMServiceConnectionWrapper.unbindService();
         }

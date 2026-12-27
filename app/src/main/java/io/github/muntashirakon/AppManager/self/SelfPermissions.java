@@ -18,6 +18,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import io.github.muntashirakon.AppManager.BuildConfig;
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.compat.AppOpsManagerCompat;
 import io.github.muntashirakon.AppManager.compat.ManifestCompat;
 import io.github.muntashirakon.AppManager.compat.PackageManagerCompat;
@@ -34,6 +35,7 @@ public class SelfPermissions {
     public static final String SHELL_PACKAGE_NAME = "com.android.shell";
 
     public static void init() {
+        if (!PrivilegePolicy.allowed()) return;
         if (!canModifyPermissions()) {
             return;
         }

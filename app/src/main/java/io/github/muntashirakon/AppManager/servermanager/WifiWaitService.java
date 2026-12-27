@@ -24,6 +24,7 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
 import io.github.muntashirakon.AppManager.BuildConfig;
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.adb.AdbUtils;
 import io.github.muntashirakon.AppManager.settings.Ops;
@@ -105,6 +106,7 @@ public class WifiWaitService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        if (!PrivilegePolicy.allowed()) return;
         NotificationUtils.getNewNotificationManager(this, CHANNEL_ID, "Wi-Fi Wait Service",
                 NotificationManagerCompat.IMPORTANCE_LOW);
         mConnectivityManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -112,6 +114,10 @@ public class WifiWaitService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (!PrivilegePolicy.allowed()) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         Notification notification = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setContentTitle(getString(R.string.waiting_for_wifi))
                 .setSmallIcon(android.R.drawable.ic_dialog_info)

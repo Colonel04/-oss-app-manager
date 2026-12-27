@@ -33,6 +33,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
 
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.server.common.IRootServiceManager;
 import io.github.muntashirakon.AppManager.server.common.ServerUtils;
 import io.github.muntashirakon.AppManager.utils.ContextUtils;
@@ -57,6 +58,7 @@ public class RootServiceServer extends IRootServiceManager.Stub implements Runna
     private static RootServiceServer sInstance;
 
     public static RootServiceServer getInstance(Context context) {
+        PrivilegePolicy.requireAllowed();
         if (sInstance == null) {
             sInstance = new RootServiceServer(context);
         }

@@ -16,6 +16,7 @@ import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.SocketTimeoutException;
 
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.logs.Log;
 import io.github.muntashirakon.AppManager.misc.NoOps;
 import io.github.muntashirakon.AppManager.server.common.Caller;
@@ -38,6 +39,7 @@ public class LocalServer {
     @WorkerThread
     @NoOps(used = true)
     public static LocalServer getInstance() throws IOException, AdbPairingRequiredException {
+        PrivilegePolicy.requireAllowed();
         // Non-null check must be done outside the synchronised block to prevent deadlock on ADB over TCP mode.
         if (sLocalServer != null) return sLocalServer;
         synchronized (sLock) {
@@ -66,6 +68,7 @@ public class LocalServer {
     @WorkerThread
     @NoOps
     public static boolean alive(Context context) {
+        if (!PrivilegePolicy.allowed()) return false;
         try (ServerSocket socket = new ServerSocket()) {
             socket.bind(new InetSocketAddress(ServerConfig.getLocalServerHost(context),
                     ServerConfig.getLocalServerPort()), 1);
@@ -167,6 +170,7 @@ public class LocalServer {
     @WorkerThread
     @NoOps(used = true)
     public static void restart() throws IOException, AdbPairingRequiredException {
+        PrivilegePolicy.requireAllowed();
         if (sLocalServer != null) {
             LocalServerManager manager = sLocalServer.mLocalServerManager;
             manager.closeBgServer();

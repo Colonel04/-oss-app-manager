@@ -27,6 +27,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.runner.Runner;
 import io.github.muntashirakon.AppManager.self.SelfPermissions;
 import io.github.muntashirakon.AppManager.servermanager.ServerConfig;
@@ -57,7 +58,7 @@ public class AdbUtils {
     @NonNull
     public static Pair<String, Integer> getLatestAdbDaemon(@NonNull Context context, long timeout, @NonNull TimeUnit unit)
             throws InterruptedException, IOException {
-        if (!isAdbdRunning()) {
+        if (!PrivilegePolicy.allowed() || !isAdbdRunning()) {
             throw new IOException("ADB daemon not running.");
         }
         AtomicInteger atomicPort = new AtomicInteger(-1);
@@ -114,6 +115,7 @@ public class AdbUtils {
 
     @RequiresApi(Build.VERSION_CODES.R)
     public static boolean enableWirelessDebugging(@NonNull Context context) {
+        if (!PrivilegePolicy.allowed()) return false;
         ContentResolver resolver = context.getContentResolver();
         boolean wirelessDebuggingEnabled = Settings.Global.getInt(resolver, SettingsHidden.Global.ADB_WIFI_ENABLED, 0) != 0;
         if (wirelessDebuggingEnabled && isAdbdRunning()) {
@@ -150,6 +152,7 @@ public class AdbUtils {
     }
 
     public static boolean isAdbdRunning() {
+        if (!PrivilegePolicy.allowed()) return false;
         // Default is set to “running” to avoid other issues
         return "running".equals(SystemProperties.get("init.svc.adbd", "running"));
     }
@@ -159,11 +162,13 @@ public class AdbUtils {
     }
 
     public static boolean startAdb(int port) {
+        if (!PrivilegePolicy.allowed()) return false;
         return Runner.runCommand(new String[]{"setprop", "service.adb.tcp.port", String.valueOf(port)}).isSuccessful()
                 && Runner.runCommand(new String[]{"setprop", "ctl.restart", "adbd"}).isSuccessful();
     }
 
     public static boolean stopAdb() {
+        if (!PrivilegePolicy.allowed()) return false;
         return Runner.runCommand(new String[]{"setprop", "service.adb.tcp.port", "-1"}).isSuccessful()
                 && Runner.runCommand(new String[]{"setprop", "ctl.restart", "adbd"}).isSuccessful();
     }

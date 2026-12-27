@@ -24,6 +24,7 @@ import java.io.ByteArrayOutputStream;
 import java.util.concurrent.Executor;
 
 import io.github.muntashirakon.AppManager.BuildConfig;
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.runner.Runner;
 import io.github.muntashirakon.AppManager.servermanager.LocalServer;
 import io.github.muntashirakon.AppManager.settings.Ops;
@@ -213,6 +214,7 @@ public abstract class RootService extends ContextWrapper {
 
     public RootService() {
         super(null);
+        PrivilegePolicy.requireAllowed();
     }
 
     @SuppressLint("RestrictedApi")

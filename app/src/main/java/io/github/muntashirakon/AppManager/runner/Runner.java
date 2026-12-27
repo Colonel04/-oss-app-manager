@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.ipc.LocalServices;
 import io.github.muntashirakon.AppManager.logs.Log;
 import io.github.muntashirakon.AppManager.settings.Ops;
@@ -80,6 +81,7 @@ public abstract class Runner {
 
     @NonNull
     private static Runner getInstance() {
+        if (!PrivilegePolicy.allowed()) return getNoRootInstance();
         if (Ops.isDirectRoot()) {
             return getRootInstance();
         } else if (LocalServices.alive()) {
@@ -117,21 +119,30 @@ public abstract class Runner {
 
     @NonNull
     synchronized public static Result runCommand(@NonNull String command) {
-        return runCommand(getInstance(), command, null);
+        return runCommand(command, null);
     }
 
     @NonNull
     synchronized public static Result runCommand(@NonNull String[] command) {
-        return runCommand(getInstance(), command, null);
+        return runCommand(command, null);
     }
 
     @NonNull
     synchronized public static Result runCommand(@NonNull String command, @Nullable InputStream inputStream) {
+        if (!PrivilegePolicy.permitsCommand(command)
+                || (inputStream != null && !PrivilegePolicy.allowed())) {
+            return new Result(126);
+        }
         return runCommand(getInstance(), command, inputStream);
     }
 
     @NonNull
     synchronized public static Result runCommand(@NonNull String[] command, @Nullable InputStream inputStream) {
+        command = command.clone();
+        if (!PrivilegePolicy.permitsCommand(command)
+                || (inputStream != null && !PrivilegePolicy.allowed())) {
+            return new Result(126);
+        }
         return runCommand(getInstance(), command, inputStream);
     }
 
@@ -146,7 +157,12 @@ public abstract class Runner {
                                                   @Nullable InputStream inputStream) {
         StringBuilder cmd = new StringBuilder();
         for (String part : command) {
-            cmd.append(RunnerUtils.escape(part)).append(" ");
+            if (PrivilegePolicy.allowed()) {
+                cmd.append(RunnerUtils.escape(part)).append(" ");
+            } else {
+                // Preserve literal arguments, including empty strings and quotes.
+                cmd.append("'").append(part.replace("'", "'\\''")).append("' ");
+            }
         }
         return runCommand(runner, cmd.toString(), inputStream);
     }

@@ -12,6 +12,7 @@ import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.runner.Runner;
 import io.github.muntashirakon.io.Path;
 import io.github.muntashirakon.io.Paths;
@@ -60,6 +61,7 @@ public final class KeyStoreUtils {
 
     @RequiresApi(Build.VERSION_CODES.S)
     public static boolean hasKeyStoreV2(int uid) {
+        if (!PrivilegePolicy.allowed()) return false;
         return Runner.runCommand(new String[]{"su", "" + uid, "-c", "keystore_cli_v2", "list"})
                 .getOutputAsList().size() > 1;
     }

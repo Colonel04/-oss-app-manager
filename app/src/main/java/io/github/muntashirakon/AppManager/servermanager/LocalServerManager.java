@@ -25,6 +25,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.adb.AdbConnectionManager;
 import io.github.muntashirakon.AppManager.logs.Log;
 import io.github.muntashirakon.AppManager.misc.NoOps;
@@ -51,6 +52,7 @@ class LocalServerManager {
     @NoOps
     @NonNull
     static LocalServerManager getInstance(@NonNull Context context) {
+        PrivilegePolicy.requireAllowed();
         synchronized (LocalServerManager.class) {
             if (sLocalServerManager == null) {
                 sLocalServerManager = new LocalServerManager(context);
@@ -290,6 +292,7 @@ class LocalServerManager {
     @WorkerThread
     @NoOps(used = true)
     private void startServer() throws Exception {
+        PrivilegePolicy.requireAllowed();
         if (Ops.isAdb()) {
             useAdbStartServer();
         } else if (Ops.isDirectRoot()) {
@@ -337,6 +340,7 @@ class LocalServerManager {
     @NonNull
     @NoOps(used = true)
     private ClientSession createSession() throws IOException {
+        PrivilegePolicy.requireAllowed();
         if (isRunning()) {
             // Non-null check has already been done
             return Objects.requireNonNull(mSession);

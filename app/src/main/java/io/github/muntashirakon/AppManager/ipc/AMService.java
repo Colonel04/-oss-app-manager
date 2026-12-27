@@ -21,6 +21,7 @@ import aosp.android.content.pm.ParceledListSlice;
 import io.github.muntashirakon.AppManager.IAMService;
 import io.github.muntashirakon.AppManager.IRemoteProcess;
 import io.github.muntashirakon.AppManager.IRemoteShell;
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.ipc.ps.ProcessEntry;
 import io.github.muntashirakon.AppManager.ipc.ps.Ps;
 import io.github.muntashirakon.AppManager.server.common.IRootServiceManager;
@@ -34,6 +35,7 @@ public class AMService extends RootService {
          */
         @Override
         public IRemoteProcess newProcess(String[] cmd, String[] env, String dir) throws RemoteException {
+            PrivilegePolicy.requireAllowed();
             Process process;
             try {
                 process = Runtime.getRuntime().exec(cmd, env, dir != null ? new File(dir) : null);

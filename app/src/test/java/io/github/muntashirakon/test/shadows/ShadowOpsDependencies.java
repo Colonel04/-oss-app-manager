@@ -12,6 +12,7 @@ import org.robolectric.annotation.Implements;
 
 import java.io.IOException;
 
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.adb.AdbUtils;
 import io.github.muntashirakon.AppManager.ipc.LocalServices;
 import io.github.muntashirakon.AppManager.runner.RunnerUtils;
@@ -40,6 +41,15 @@ public final class ShadowOpsDependencies {
         ShadowServer.alive = false;
         ShadowServer.restartFailure = false;
         ShadowServer.restartCalls = 0;
+    }
+
+    // Exercise the retained legacy transition logic only with simulated backends.
+    @Implements(PrivilegePolicy.class)
+    public static class LegacyPolicy {
+        @Implementation
+        public static boolean allowed() {
+            return true;
+        }
     }
 
     @Implements(RunnerUtils.class)

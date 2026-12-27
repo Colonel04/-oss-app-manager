@@ -16,6 +16,7 @@ import java.io.IOException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.ipc.LocalServices;
 import io.github.muntashirakon.AppManager.logs.Log;
 import io.github.muntashirakon.AppManager.server.common.ConfigParams;
@@ -32,6 +33,7 @@ public class ServerStatusChangeReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, @NonNull Intent intent) {
+        if (!PrivilegePolicy.allowed()) return;
         String action = intent.getAction();
         if (action == null) {
             return;
@@ -39,7 +41,7 @@ public class ServerStatusChangeReceiver extends BroadcastReceiver {
         // Verify token before doing action
         String token = intent.getStringExtra(ConfigParams.PARAM_TOKEN);
         if (!ServerConfig.getLocalToken().equals(token)) {
-            Log.d(TAG, "Mismatch token. Expected: %s, Received: %s", ServerConfig.getLocalToken(), token);
+            Log.d(TAG, "Rejected unauthenticated server broadcast.");
             return;
         }
         String uidString = intent.getStringExtra(ConfigParams.PARAM_UID);

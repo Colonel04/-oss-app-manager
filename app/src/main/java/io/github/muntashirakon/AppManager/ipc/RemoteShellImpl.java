@@ -10,18 +10,20 @@ import aosp.android.content.pm.StringParceledListSlice;
 import io.github.muntashirakon.AppManager.BuildConfig;
 import io.github.muntashirakon.AppManager.IRemoteShell;
 import io.github.muntashirakon.AppManager.IShellResult;
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 
 class RemoteShellImpl extends IRemoteShell.Stub {
     static {
         Shell.enableVerboseLogging = BuildConfig.DEBUG;
         Shell.setDefaultBuilder(Shell.Builder.create()
-                .setFlags(Shell.FLAG_MOUNT_MASTER)
+                .setFlags(PrivilegePolicy.allowed() ? Shell.FLAG_MOUNT_MASTER : Shell.FLAG_NON_ROOT_SHELL)
                 .setTimeout(10));
     }
 
     private final Shell.Job mJob;
 
     public RemoteShellImpl(String[] cmd) {
+        PrivilegePolicy.requireAllowed();
         mJob = Shell.cmd(cmd);
     }
 

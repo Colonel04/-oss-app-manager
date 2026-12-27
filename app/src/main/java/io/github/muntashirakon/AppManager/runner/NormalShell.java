@@ -2,6 +2,7 @@
 
 package io.github.muntashirakon.AppManager.runner;
 
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import androidx.annotation.NonNull;
 import androidx.annotation.WorkerThread;
 
@@ -15,6 +16,11 @@ class NormalShell extends Runner {
     private final Shell mShell;
 
     public NormalShell(boolean isRoot) {
+        if (isRoot) PrivilegePolicy.requireAllowed();
+        if (!PrivilegePolicy.allowed()) {
+            mShell = Shell.Builder.create().setFlags(Shell.FLAG_NON_ROOT_SHELL).setTimeout(10).build();
+            return;
+        }
         if (isRoot == Shell.getShell().isRoot()) {
             mShell = Shell.getShell();
             return;

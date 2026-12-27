@@ -28,6 +28,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 import io.github.muntashirakon.AppManager.BuildConfig;
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.apk.signing.SigSchemes;
 import io.github.muntashirakon.AppManager.backup.BackupFlags;
@@ -449,7 +450,7 @@ public class AppPref {
             case PREF_VIRUS_TOTAL_API_KEY_STR:
                 return "";
             case PREF_MODE_OF_OPS_STR:
-                return Ops.MODE_AUTO;
+                return PrivilegePolicy.allowed() ? Ops.MODE_AUTO : Ops.MODE_NO_ROOT;
             case PREF_INSTALLER_DEFAULT_PKG_SOURCE_INT:
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     // Shell default

@@ -51,6 +51,7 @@ import java.util.Map;
 import java.util.concurrent.Executor;
 
 import io.github.muntashirakon.AppManager.BuildConfig;
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.compat.ManifestCompat;
 import io.github.muntashirakon.AppManager.server.common.Constants;
 import io.github.muntashirakon.AppManager.server.common.IRootServiceManager;
@@ -101,6 +102,7 @@ public class RootServiceManager implements Handler.Callback {
     private static RootServiceManager sInstance;
 
     public static RootServiceManager getInstance() {
+        PrivilegePolicy.requireAllowed();
         if (sInstance == null) {
             sInstance = new RootServiceManager();
         }
@@ -150,6 +152,7 @@ public class RootServiceManager implements Handler.Callback {
 
     @SuppressLint("RestrictedApi")
     private Shell.Task startRootProcess(ComponentName name, String action) {
+        PrivilegePolicy.requireAllowed();
         Context context = ContextUtils.getContext();
 
         if ((mFlags & RECEIVER_REGISTERED) == 0) {

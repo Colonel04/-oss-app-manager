@@ -19,6 +19,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.logs.Log;
 import io.github.muntashirakon.AppManager.misc.NoOps;
 
@@ -102,6 +103,7 @@ public final class RunnerUtils {
     @Nullable
     @NoOps
     public static Boolean isAppGrantedRoot() {
+        if (!PrivilegePolicy.allowed()) return false;
         if (Runner.getRootInstance().isRoot()) {
             // Root granted
             return true;

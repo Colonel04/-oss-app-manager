@@ -30,6 +30,7 @@ import io.github.muntashirakon.test.shadows.ShadowOpsDependencies.ShadowUsers;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28, shadows = {
+        ShadowOpsDependencies.LegacyPolicy.class,
         ShadowOpsDependencies.ShadowRoot.class,
         ShadowOpsDependencies.ShadowAdb.class,
         ShadowOpsDependencies.ShadowPermissions.class,

@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Objects;
 
 import io.github.muntashirakon.AppManager.BuildConfig;
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.apk.installer.PackageInstallerActivity;
 import io.github.muntashirakon.AppManager.details.AppDetailsActivity;
@@ -90,8 +91,10 @@ public class FeatureController {
             put(FEAT_INSTALLER, R.string.package_installer);
             featureFlags.add(FEAT_SCANNER);
             put(FEAT_SCANNER, R.string.scanner);
-            featureFlags.add(FEAT_TERMINAL);
-            put(FEAT_TERMINAL, R.string.title_terminal_emulator);
+            if (PrivilegePolicy.allowed()) {
+                featureFlags.add(FEAT_TERMINAL);
+                put(FEAT_TERMINAL, R.string.title_terminal_emulator);
+            }
             featureFlags.add(FEAT_USAGE_ACCESS);
             put(FEAT_USAGE_ACCESS, R.string.usage_access);
             featureFlags.add(FEAT_VIRUS_TOTAL);
@@ -160,7 +163,7 @@ public class FeatureController {
     }
 
     public static boolean isTerminalEnabled() {
-        return getInstance().isEnabled(FEAT_TERMINAL);
+        return PrivilegePolicy.allowed() && getInstance().isEnabled(FEAT_TERMINAL);
     }
 
     private boolean isEnabled(@FeatureFlags int key) {
@@ -239,7 +242,7 @@ public class FeatureController {
                 modifyState(key, CodeEditorActivity.ALIAS_EDITOR, enabled);
                 break;
             case FEAT_TERMINAL:
-                modifyState(key, TermActivity.class, enabled);
+                modifyState(key, TermActivity.class, enabled && PrivilegePolicy.allowed());
                 break;
         }
         // Modify flags

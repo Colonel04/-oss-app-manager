@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 import java.io.File;
 import java.io.IOException;
 
+import io.github.muntashirakon.AppManager.PrivilegePolicy;
 import io.github.muntashirakon.AppManager.ipc.LocalServices;
 import io.github.muntashirakon.AppManager.ipc.RemoteProcess;
 import io.github.muntashirakon.AppManager.ipc.RemoteProcessImpl;
@@ -49,6 +50,12 @@ public final class ProcessCompat {
     public static final int LAST_ISOLATED_UID = 99999;
 
     public static Process exec(@Nullable String[] cmd, @Nullable String[] env, @Nullable File dir) throws IOException {
+        if (cmd != null) cmd = cmd.clone();
+        // Only the log viewer needs a local subprocess. Never accept a shell or custom environment.
+        if (!PrivilegePolicy.allowed() && (cmd == null || cmd.length == 0 || !"logcat".equals(cmd[0])
+                || env != null || dir != null)) {
+            throw new IOException("Subprocess disabled in this build");
+        }
         if (LocalServices.alive()) {
             try {
                 return new RemoteProcess(LocalServices.getAmService().newProcess(cmd, env, dir == null ? null :
