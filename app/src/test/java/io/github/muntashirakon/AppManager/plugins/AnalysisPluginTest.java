@@ -50,7 +50,7 @@ import io.github.muntashirakon.io.fs.VirtualFileSystem;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35)
 public class AnalysisPluginTest {
-    private static final String PKG = "test.analysis.recipient";
+    private static final String PKG = PluginRegistry.WORKSPACE;
     private static final int UID = 16789;
     private static final String SOURCE = ".class public Ltest/Sample;\n.super Ljava/lang/Object;\n";
     private final Context app = RuntimeEnvironment.getApplication();
@@ -61,10 +61,16 @@ public class AnalysisPluginTest {
     private final PluginRegistry registry = new PluginRegistry(app, Collections.singletonMap(PKG, pin));
 
     private void install(int version, Signature... signatures) throws Exception {
+        installBuild(version, 2, 0, signatures);
+    }
+
+    private void installBuild(int version, int code, int flags, Signature... signatures) throws Exception {
         PackageInfo info = new PackageInfo();
+        info.setLongVersionCode(code);
         info.packageName = PKG;
         info.applicationInfo = new ApplicationInfo();
         info.applicationInfo.packageName = PKG;
+        info.applicationInfo.flags = flags;
         info.applicationInfo.uid = UID;
         info.applicationInfo.enabled = true;
         info.signingInfo = Shadow.newInstanceOf(SigningInfo.class);
@@ -112,6 +118,22 @@ public class AnalysisPluginTest {
         assertFalse(registry.inspect(PKG).enabled);
         assertNotNull(registry.inspect(PKG).component);
         assertFalse(registry.inspect(PluginRegistry.WORKSPACE).usable());
+    }
+
+    @Test
+    public void signedWorkspaceDowngradeInvalidatesApproval() throws Exception {
+        PluginRegistry.Plugin approved = approve();
+        assertTrue(registry.current(approved));
+        installBuild(1, 1, 0, signer);
+        assertFalse(registry.current(approved));
+        assertThrows(SecurityException.class, () -> registry.enable(registry.inspect(PKG), true));
+    }
+
+    @Test
+    public void signedDebugWorkspaceCannotReceive() throws Exception {
+        installBuild(1, 3, ApplicationInfo.FLAG_DEBUGGABLE, signer);
+        assertFalse(registry.inspect(PKG).verified);
+        assertThrows(SecurityException.class, () -> registry.enable(registry.inspect(PKG), true));
     }
 
     @Test

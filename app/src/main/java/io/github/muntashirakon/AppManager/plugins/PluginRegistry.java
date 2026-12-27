@@ -125,6 +125,11 @@ final class PluginRegistry {
             PackageInfo info = pm.getPackageInfo(pkg, Build.VERSION.SDK_INT >= 28
                     ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES);
             uid = info.applicationInfo.uid;
+            long version = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
+            if ((info.applicationInfo.flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+                    || (WORKSPACE.equals(pkg) && version < 2)) {
+                return new Plugin(pkg, uid, null, null, false, false);
+            }
             String[] packages = pm.getPackagesForUid(uid);
             if (!pkg.equals(info.packageName) || !pkg.equals(info.applicationInfo.packageName)
                     || pkg.equals(context.getPackageName()) || uid == Process.myUid()

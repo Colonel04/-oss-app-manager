@@ -119,3 +119,5 @@ source. Require separate informed consent for storage or further sharing.
 Avoid logging URIs, payloads or selections. No result or acknowledgement is
 required. Future APK workspaces and related classes require explicitly negotiated
 new versions, different kinds, limits and consent. Never interpret them as v1.
+
+Boss rejects debuggable recipients and requires Smali Workspace version code 2 or newer. Protocol metadata remains integer 1. These checks also apply when a grant is redeemed.
