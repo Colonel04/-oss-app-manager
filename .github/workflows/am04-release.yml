@@ -1,0 +1,87 @@
+name: AM04.3 unsigned release
+on:
+  push:
+    branches: [am04-trusted-release]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression-and-release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Verify source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C scripts/android-debloat-list rev-parse HEAD)" = c9a1db2935b89c342066a4de8179173542c05510
+          test "$(git -C scripts/android-libraries rev-parse HEAD)" = 8fb3919828e9c9f6e75faaaa322c5af59c6d05fa
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: '21'
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+      - name: Install SDK
+        run: |
+          sdkmanager "platforms;android-36" "build-tools;36.1.0" "ndk;27.0.12077973" "cmake;3.22.1"
+          sdkmanager --list_installed
+      - name: Run regression tests and assemble unsigned release
+        run: ./gradlew --no-daemon --continue :app:testDebugUnitTest :app:testReleaseUnitTest :app:assembleRelease
+      - name: Verify unsigned release
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          tools="$ANDROID_HOME/build-tools/36.1.0"
+          test -f "$apk"
+          awk 'NF && !/^[[:space:]]*#/ { exit 1 }' app/analysis-signers.txt
+          "$tools/zipalign" -c 4 "$apk"
+          info=$("$tools/aapt" dump badging "$apk")
+          grep -F "package: name='com.boss.appmanager.dev' versionCode='452'" <<< "$info"
+          if grep -q '^application-debuggable' <<< "$info"; then
+            echo "Debuggable APK"
+            exit 1
+          fi
+          if result=$("$tools/apksigner" verify --verbose "$apk" 2>&1); then
+            echo "Unexpected signed APK"
+            exit 1
+          fi
+          echo "$result"
+          grep -F 'DOES NOT VERIFY' <<< "$result"
+          python3 - "$apk" <<'PY'
+          import re, sys, zipfile
+          from pathlib import Path
+          apk = Path(sys.argv[1])
+          with zipfile.ZipFile(apk) as z:
+              assert z.testzip() is None
+              names = z.namelist()
+              assert not any(re.match(r'META-INF/[^/]+\.(SF|RSA|DSA|EC)$', n, re.I) for n in names)
+              assert not any(Path(n).name in {'am.jar', 'main.jar', 'librun_server.so'} for n in names)
+              assert {n.split('/')[1] for n in names if n.startswith('lib/') and n.endswith('/libam.so')} == {
+                  'arm64-v8a', 'armeabi-v7a', 'x86', 'x86_64'}
+              with apk.open('rb') as stream:
+                  stream.seek(z.start_dir - 16)
+                  assert stream.read(16) != b'APK Sig Block 42'
+          PY
+          cd "$(dirname "$apk")"
+          sha256sum app-release-unsigned.apk | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: AM04-test-results
+          path: app/build/test-results/*/*.xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AM04-unsigned-452
+          path: |
+            app/build/outputs/apk/release/app-release-unsigned.apk
+            app/build/outputs/apk/release/SHA256SUMS.txt
+          if-no-files-found: error

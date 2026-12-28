@@ -26,7 +26,7 @@ android {
         buildConfigField "String", "ANALYSIS_SIGNERS", '"' + analysisPins.join(',') + '"'
         minSdk min_sdk
         targetSdk target_sdk
-        versionCode 451
+        versionCode 452
         versionName "4.1.1"
         javaCompileOptions {
             annotationProcessorOptions {
@@ -48,6 +48,8 @@ android {
 
     buildTypes {
         release {
+            debuggable false
+            signingConfig = null
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
             resValue "string", "app_name", "Boss App Manager Dev"
