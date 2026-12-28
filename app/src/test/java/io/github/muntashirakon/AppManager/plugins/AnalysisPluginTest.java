@@ -61,7 +61,7 @@ public class AnalysisPluginTest {
     private final PluginRegistry registry = new PluginRegistry(app, Collections.singletonMap(PKG, pin));
 
     private void install(int version, Signature... signatures) throws Exception {
-        installBuild(version, 2, 0, signatures);
+        installBuild(version, 3, 0, signatures);
     }
 
     private void installBuild(int version, int code, int flags, Signature... signatures) throws Exception {
@@ -118,6 +118,56 @@ public class AnalysisPluginTest {
         assertFalse(registry.inspect(PKG).enabled);
         assertNotNull(registry.inspect(PKG).component);
         assertFalse(registry.inspect(PluginRegistry.WORKSPACE).usable());
+    }
+
+    @Test
+    public void onlyExpectedReleasePinIsCompiled() {
+        assertEquals("com.smaliworkspace.android", PKG);
+        assertEquals(BuildConfig.DEBUG ? "" : "com.smaliworkspace.android 582cc83b3b09859e354d5d5850f07590e4021da309674eb6d534c81ef44f971d", BuildConfig.ANALYSIS_SIGNERS);
+    }
+
+    @Test
+    public void minimumWorkspaceRequiresCorrectPackageAndConsent() throws Exception {
+        installBuild(1, 3, 0, signer);
+        PluginRegistry misplaced = new PluginRegistry(app, Collections.singletonMap("test.other", pin));
+        assertFalse(misplaced.inspect(PKG).verified);
+        PluginRegistry.Plugin candidate = registry.inspect(PKG);
+        assertTrue(candidate.verified);
+        assertFalse(candidate.usable());
+        registry.enable(candidate, true);
+        assertTrue(registry.current(registry.inspect(PKG)));
+    }
+
+    @Test
+    public void workspaceTwoCannotRedeemExistingGrant() throws Exception {
+        PluginRegistry.Plugin p = approve();
+        Uri uri = AnalysisProvider.prepare(app, registry, p, sample()).getData();
+        pm.removeActivity(p.component);
+        installBuild(1, 2, 0, signer);
+        assertFalse(registry.inspect(PKG).verified);
+        assertThrows(SecurityException.class, () -> registry.enable(registry.inspect(PKG), true));
+        assertThrows(FileNotFoundException.class, () -> AnalysisProvider.consume(app, uri, "r", UID));
+    }
+
+    @Test
+    public void newerWorkspaceStillRequiresExactSignerAndUidOwner() throws Exception {
+        installBuild(1, 4, 0, signer);
+        assertTrue(registry.inspect(PKG).verified);
+        PluginRegistry wrongCert = new PluginRegistry(app, Collections.singletonMap(PKG,
+                DigestUtils.getHexDigest(DigestUtils.SHA_256, new byte[]{7})));
+        assertFalse(wrongCert.inspect(PKG).verified);
+        pm.setPackagesForUid(UID, PKG + ".impostor");
+        assertFalse(registry.inspect(PKG).verified);
+    }
+
+    @Test
+    public void debugReplacementCannotRedeemExistingGrant() throws Exception {
+        PluginRegistry.Plugin p = approve();
+        Uri uri = AnalysisProvider.prepare(app, registry, p, sample()).getData();
+        pm.removeActivity(p.component);
+        installBuild(1, 3, ApplicationInfo.FLAG_DEBUGGABLE, signer);
+        assertFalse(registry.current(p));
+        assertThrows(FileNotFoundException.class, () -> AnalysisProvider.consume(app, uri, "r", UID));
     }
 
     @Test

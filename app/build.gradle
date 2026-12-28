@@ -23,10 +23,10 @@ android {
 
     defaultConfig {
         applicationId 'com.boss.appmanager.dev'
-        buildConfigField "String", "ANALYSIS_SIGNERS", '"' + analysisPins.join(',') + '"'
+        buildConfigField "String", "ANALYSIS_SIGNERS", '""'
         minSdk min_sdk
         targetSdk target_sdk
-        versionCode 452
+        versionCode 453
         versionName "4.1.1"
         javaCompileOptions {
             annotationProcessorOptions {
@@ -48,6 +48,7 @@ android {
 
     buildTypes {
         release {
+            buildConfigField "String", "ANALYSIS_SIGNERS", '"' + analysisPins.join(',') + '"'
             debuggable false
             signingConfig = null
             minifyEnabled false

@@ -3,10 +3,8 @@
 ## Status and trust
 
 Boss AM Dev is the sender (`com.boss.appmanager.dev`). The first intended
-recipient is Smali Workspace (`com.smaliworkspace.android`). CP46
-(`5acb023b644b24536e61e185f274e33cedeedc33`) identifies source only. No
-receiver implementation, signing identity or device interoperability is assumed.
-The shipped trust list is empty. A package name, matching manifest or code
+recipient is Smali Workspace (`com.smaliworkspace.android`). Release builds pin only the Workspace signer.
+Debug builds have no pins. Users must still opt in. A package name, matching manifest or code
 revision cannot authorize a plugin.
 
 Before enabling a receiver, authenticate its owner and obtain the current signing
@@ -120,4 +118,4 @@ Avoid logging URIs, payloads or selections. No result or acknowledgement is
 required. Future APK workspaces and related classes require explicitly negotiated
 new versions, different kinds, limits and consent. Never interpret them as v1.
 
-Boss rejects debuggable recipients and requires Smali Workspace version code 2 or newer. Protocol metadata remains integer 1. These checks also apply when a grant is redeemed.
+Boss rejects debuggable recipients and requires Smali Workspace version code 3 or newer. Protocol metadata remains integer 1. These checks also apply when a grant is redeemed.

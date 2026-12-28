@@ -1,7 +1,7 @@
-name: AM04.3 unsigned release
+name: AM04.4 unsigned release
 on:
   push:
-    branches: [am04-trusted-release]
+    branches: [am04-4-mutual-trust]
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,6 +35,20 @@ jobs:
           sdkmanager --list_installed
       - name: Run regression tests and assemble unsigned release
         run: ./gradlew --no-daemon --continue :app:testDebugUnitTest :app:testReleaseUnitTest :app:assembleRelease
+      - name: Check trust tests and report totals
+        run: |
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          for variant in ('Debug', 'Release'):
+              directory = Path(f'app/build/test-results/test{variant}UnitTest')
+              cases = [case for report in directory.glob('TEST-*.xml')
+                       for case in ET.parse(report).iter('testcase')]
+              passed = [case.get('name') for case in cases
+                        if all(case.find(tag) is None for tag in ('failure', 'error', 'skipped'))]
+              assert 'onlyExpectedReleasePinIsCompiled' in passed, f'{variant} trust test missing or unsuccessful'
+              print(f'{variant} unit tests: {len(passed)} passed of {len(cases)}')
+          PYTHON
       - name: Verify unsigned release
         if: ${{ !cancelled() }}
         run: |
@@ -42,10 +56,10 @@ jobs:
           apk=app/build/outputs/apk/release/app-release-unsigned.apk
           tools="$ANDROID_HOME/build-tools/36.1.0"
           test -f "$apk"
-          awk 'NF && !/^[[:space:]]*#/ { exit 1 }' app/analysis-signers.txt
+          test "$(awk 'NF && !/^[[:space:]]*#/ { print }' app/analysis-signers.txt)" = "com.smaliworkspace.android 582cc83b3b09859e354d5d5850f07590e4021da309674eb6d534c81ef44f971d"
           "$tools/zipalign" -c 4 "$apk"
           info=$("$tools/aapt" dump badging "$apk")
-          grep -F "package: name='com.boss.appmanager.dev' versionCode='452'" <<< "$info"
+          grep -F "package: name='com.boss.appmanager.dev' versionCode='453'" <<< "$info"
           if grep -q '^application-debuggable' <<< "$info"; then
             echo "Debuggable APK"
             exit 1
@@ -80,7 +94,7 @@ jobs:
           path: app/build/test-results/*/*.xml
       - uses: actions/upload-artifact@v4
         with:
-          name: AM04-unsigned-452
+          name: AM04-unsigned-453
           path: |
             app/build/outputs/apk/release/app-release-unsigned.apk
             app/build/outputs/apk/release/SHA256SUMS.txt
