@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.dex.DexClasses;
 import io.github.muntashirakon.AppManager.scanner.ScannerViewModel;
 import io.github.muntashirakon.AppManager.utils.ThreadUtils;
 import io.github.muntashirakon.dialog.SearchableSingleChoiceDialogBuilder;
@@ -84,7 +85,7 @@ public final class AnalysisPlugins {
 
     public static void editor(Activity activity, CharSequence text, Uri uri, int start, int end) {
         if (text.length() > SmaliPayload.LIMIT) {
-            error(activity);
+            error(activity, R.string.plugin_too_large);
             return;
         }
         String snapshot = text.toString();
@@ -116,7 +117,7 @@ public final class AnalysisPlugins {
                         SmaliPayload payload = source.read();
                         activity.runOnUiThread(() -> confirm(activity, registry, enabled.get(index), payload));
                     } catch (Exception e) {
-                        activity.runOnUiThread(() -> error(activity));
+                        activity.runOnUiThread(() -> error(activity, preparationError(e)));
                     }
                 })).show();
     }
@@ -135,12 +136,19 @@ public final class AnalysisPlugins {
                         activity.startActivity(intent);
                     } catch (RuntimeException e) {
                         AnalysisProvider.cancel(activity);
-                        error(activity);
+                        error(activity, R.string.plugin_transfer_failed);
                     }
                 }).show();
     }
 
-    private static void error(Activity activity) {
-        Toast.makeText(activity, R.string.plugin_error, Toast.LENGTH_LONG).show();
+    static int preparationError(Exception e) {
+        if (e instanceof DexClasses.ClassTooLargeException || e instanceof SmaliPayload.TooLarge) return R.string.plugin_too_large;
+        if (e instanceof SmaliPayload.InvalidClass) return R.string.plugin_invalid_class;
+        return R.string.plugin_prepare_failed;
+    }
+
+    private static void error(Activity activity) { error(activity, R.string.plugin_error); }
+    private static void error(Activity activity, int message) {
+        Toast.makeText(activity, message, Toast.LENGTH_LONG).show();
     }
 }

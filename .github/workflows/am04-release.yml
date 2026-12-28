@@ -1,7 +1,7 @@
-name: AM04.4 unsigned release
+name: AM04.4.1A diagnostic regression
 on:
   push:
-    branches: [am04-4-mutual-trust]
+    branches: [am0441a-transfer-diagnostics]
   workflow_dispatch:
 permissions:
   contents: read
@@ -47,6 +47,7 @@ jobs:
               passed = [case.get('name') for case in cases
                         if all(case.find(tag) is None for tag in ('failure', 'error', 'skipped'))]
               assert 'onlyExpectedReleasePinIsCompiled' in passed, f'{variant} trust test missing or unsuccessful'
+              assert 'specificPreparationErrorsPreserveLimits' in passed, f'{variant} diagnostic test missing or unsuccessful'
               print(f'{variant} unit tests: {len(passed)} passed of {len(cases)}')
           PYTHON
       - name: Verify unsigned release
@@ -94,7 +95,7 @@ jobs:
           path: app/build/test-results/*/*.xml
       - uses: actions/upload-artifact@v4
         with:
-          name: AM04-unsigned-453
+          name: AM0441A-test-only-unsigned-453
           path: |
             app/build/outputs/apk/release/app-release-unsigned.apk
             app/build/outputs/apk/release/SHA256SUMS.txt

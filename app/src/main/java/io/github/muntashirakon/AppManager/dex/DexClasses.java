@@ -193,13 +193,17 @@ public class DexClasses implements Closeable {
         }
     }
 
+    public static final class ClassTooLargeException extends IOException {
+        public ClassTooLargeException() { super("Class too large"); }
+    }
+
     // Bound rendering before allocating an entire disassembly for an external transfer.
     public String getLimitedClassContents(String name, int limit) throws ClassNotFoundException, IOException {
         StringBuilder text = new StringBuilder();
         Writer bounded = new Writer() {
             @Override
             public void write(char[] chars, int offset, int count) throws IOException {
-                if (count > limit - text.length()) throw new IOException("Class too large");
+                if (count > limit - text.length()) throw new ClassTooLargeException();
                 text.append(chars, offset, count);
             }
 

@@ -16,6 +16,8 @@ import io.github.muntashirakon.io.fs.VirtualFileSystem;
 
 public final class SmaliPayload {
     public static final int LIMIT = 256 * 1024;
+    static final class TooLarge extends IllegalArgumentException {}
+    static final class InvalidClass extends IllegalArgumentException {}
     private static final Pattern CLASS = Pattern.compile("(?m)^[ \\t]*\\.class(?=\\s|$)[^\\r\\n]*");
     private static final Pattern HEADER = Pattern.compile(
             "[ \\t]*\\.class[ \\t]+(?:[a-z-]++[ \\t]++)*+L([\\p{L}\\p{N}_$-]++(?:/[\\p{L}\\p{N}_$-]++)*+);[ \\t]*(?:#.*)?");
@@ -25,15 +27,16 @@ public final class SmaliPayload {
     private final byte[] data;
 
     public SmaliPayload(String source, String expected, Uri origin, int start, int end) throws JSONException {
-        if (source == null || source.length() > LIMIT || source.indexOf(0) >= 0
-                || !StandardCharsets.UTF_8.newEncoder().canEncode(source)
-                || source.getBytes(StandardCharsets.UTF_8).length > LIMIT) throw new IllegalArgumentException();
+        if (source == null) throw new InvalidClass();
+        if (source.length() > LIMIT) throw new TooLarge();
+        if (source.indexOf(0) >= 0 || !StandardCharsets.UTF_8.newEncoder().canEncode(source)) throw new InvalidClass();
+        if (source.getBytes(StandardCharsets.UTF_8).length > LIMIT) throw new TooLarge();
         Matcher lines = CLASS.matcher(source);
-        if (!lines.find()) throw new IllegalArgumentException();
+        if (!lines.find()) throw new InvalidClass();
         Matcher header = HEADER.matcher(lines.group());
-        if (!header.matches() || lines.find() || header.group(1).length() > 512) throw new IllegalArgumentException();
+        if (!header.matches() || lines.find() || header.group(1).length() > 512) throw new InvalidClass();
         name = header.group(1).replace('/', '.');
-        if (expected != null && !name.equals(expected)) throw new IllegalArgumentException();
+        if (expected != null && !name.equals(expected)) throw new InvalidClass();
         JSONObject body = new JSONObject().put("version", 1).put("kind", "smali-class")
                 .put("className", name).put("source", source);
         if (start != -1 || end != -1) {
@@ -55,7 +58,7 @@ public final class SmaliPayload {
         }
         if (dex != null) body.put("dexEntry", dex);
         data = body.toString().getBytes(StandardCharsets.UTF_8);
-        if (data.length > 2 * LIMIT) throw new IllegalArgumentException();
+        if (data.length > 2 * LIMIT) throw new TooLarge();
     }
 
     private static boolean splitsPair(String source, int index) {

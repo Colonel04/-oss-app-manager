@@ -259,6 +259,23 @@ public class AnalysisPluginTest {
     }
 
     @Test
+    public void specificPreparationErrorsPreserveLimits() throws Exception {
+        assertEquals(262144, SmaliPayload.LIMIT);
+        String exact = SOURCE + new String(new char[SmaliPayload.LIMIT - SOURCE.length()]).replace('\0', 'a');
+        assertNotNull(new SmaliPayload(exact, null, null, -1, -1));
+        Exception oversized = assertThrows(SmaliPayload.TooLarge.class,
+                () -> new SmaliPayload(exact + "a", null, null, -1, -1));
+        assertEquals(io.github.muntashirakon.AppManager.R.string.plugin_too_large, AnalysisPlugins.preparationError(oversized));
+        assertEquals(io.github.muntashirakon.AppManager.R.string.plugin_too_large,
+                AnalysisPlugins.preparationError(new io.github.muntashirakon.AppManager.dex.DexClasses.ClassTooLargeException()));
+        Exception invalid = assertThrows(SmaliPayload.InvalidClass.class,
+                () -> new SmaliPayload(SOURCE, "wrong.Name", null, -1, -1));
+        assertEquals(io.github.muntashirakon.AppManager.R.string.plugin_invalid_class, AnalysisPlugins.preparationError(invalid));
+        assertEquals(io.github.muntashirakon.AppManager.R.string.plugin_prepare_failed,
+                AnalysisPlugins.preparationError(new java.io.IOException()));
+    }
+
+    @Test
     public void rejectsMalformedOrOversizedSourceAndInvalidSelection() {
         for (String bad : new String[]{"", ".class L../Bad;", SOURCE + SOURCE, SOURCE + "\0",
                 SOURCE + "\ud800", SOURCE + new String(new char[100000]).replace('\0', '界')}) {
@@ -276,7 +293,7 @@ public class AnalysisPluginTest {
         try {
             DexFileSystem fs = (DexFileSystem) VirtualFileSystem.getFileSystem(id);
             String name = "ademar.textlauncher.Activity";
-            assertThrows(java.io.IOException.class, () -> fs.getDexClasses().getLimitedClassContents(name, 8));
+            assertThrows(io.github.muntashirakon.AppManager.dex.DexClasses.ClassTooLargeException.class, () -> fs.getDexClasses().getLimitedClassContents(name, 8));
             String sha = DigestUtils.getHexDigest(DigestUtils.SHA_256, apk);
             fs.getDexClasses().setSourceIdentity("ademar.textlauncher", sha);
             Uri uri = VirtualFileSystem.getFsRoot(id).findFile("ademar/textlauncher/Activity.smali").getUri();
