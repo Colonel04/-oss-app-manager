@@ -26,7 +26,7 @@ android {
         buildConfigField "String", "ANALYSIS_SIGNERS", '""'
         minSdk min_sdk
         targetSdk target_sdk
-        versionCode 453
+        versionCode 454
         versionName "4.1.1"
         javaCompileOptions {
             annotationProcessorOptions {

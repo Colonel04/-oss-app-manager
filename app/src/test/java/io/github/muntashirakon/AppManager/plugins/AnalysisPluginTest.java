@@ -61,7 +61,7 @@ public class AnalysisPluginTest {
     private final PluginRegistry registry = new PluginRegistry(app, Collections.singletonMap(PKG, pin));
 
     private void install(int version, Signature... signatures) throws Exception {
-        installBuild(version, 3, 0, signatures);
+        installBuild(version, 4, 0, signatures);
     }
 
     private void installBuild(int version, int code, int flags, Signature... signatures) throws Exception {
@@ -128,7 +128,7 @@ public class AnalysisPluginTest {
 
     @Test
     public void minimumWorkspaceRequiresCorrectPackageAndConsent() throws Exception {
-        installBuild(1, 3, 0, signer);
+        installBuild(1, 4, 0, signer);
         PluginRegistry misplaced = new PluginRegistry(app, Collections.singletonMap("test.other", pin));
         assertFalse(misplaced.inspect(PKG).verified);
         PluginRegistry.Plugin candidate = registry.inspect(PKG);
@@ -139,11 +139,11 @@ public class AnalysisPluginTest {
     }
 
     @Test
-    public void workspaceTwoCannotRedeemExistingGrant() throws Exception {
+    public void workspaceThreeCannotRedeemExistingGrant() throws Exception {
         PluginRegistry.Plugin p = approve();
         Uri uri = AnalysisProvider.prepare(app, registry, p, sample()).getData();
         pm.removeActivity(p.component);
-        installBuild(1, 2, 0, signer);
+        installBuild(1, 3, 0, signer);
         assertFalse(registry.inspect(PKG).verified);
         assertThrows(SecurityException.class, () -> registry.enable(registry.inspect(PKG), true));
         assertThrows(FileNotFoundException.class, () -> AnalysisProvider.consume(app, uri, "r", UID));
@@ -151,7 +151,7 @@ public class AnalysisPluginTest {
 
     @Test
     public void newerWorkspaceStillRequiresExactSignerAndUidOwner() throws Exception {
-        installBuild(1, 4, 0, signer);
+        installBuild(1, 5, 0, signer);
         assertTrue(registry.inspect(PKG).verified);
         PluginRegistry wrongCert = new PluginRegistry(app, Collections.singletonMap(PKG,
                 DigestUtils.getHexDigest(DigestUtils.SHA_256, new byte[]{7})));
@@ -165,7 +165,7 @@ public class AnalysisPluginTest {
         PluginRegistry.Plugin p = approve();
         Uri uri = AnalysisProvider.prepare(app, registry, p, sample()).getData();
         pm.removeActivity(p.component);
-        installBuild(1, 3, ApplicationInfo.FLAG_DEBUGGABLE, signer);
+        installBuild(1, 4, ApplicationInfo.FLAG_DEBUGGABLE, signer);
         assertFalse(registry.current(p));
         assertThrows(FileNotFoundException.class, () -> AnalysisProvider.consume(app, uri, "r", UID));
     }
@@ -181,7 +181,7 @@ public class AnalysisPluginTest {
 
     @Test
     public void signedDebugWorkspaceCannotReceive() throws Exception {
-        installBuild(1, 3, ApplicationInfo.FLAG_DEBUGGABLE, signer);
+        installBuild(1, 4, ApplicationInfo.FLAG_DEBUGGABLE, signer);
         assertFalse(registry.inspect(PKG).verified);
         assertThrows(SecurityException.class, () -> registry.enable(registry.inspect(PKG), true));
     }
@@ -260,7 +260,7 @@ public class AnalysisPluginTest {
 
     @Test
     public void specificPreparationErrorsPreserveLimits() throws Exception {
-        assertEquals(262144, SmaliPayload.LIMIT);
+        assertEquals(1048576, SmaliPayload.LIMIT);
         String exact = SOURCE + new String(new char[SmaliPayload.LIMIT - SOURCE.length()]).replace('\0', 'a');
         assertNotNull(new SmaliPayload(exact, null, null, -1, -1));
         Exception oversized = assertThrows(SmaliPayload.TooLarge.class,

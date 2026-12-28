@@ -23,8 +23,8 @@
     <string name="plugin_send">Send class</string>
     <string name="plugin_disclosure">Recipient: %1$s\n\nClass: %2$s\nAPK: %3$s\nDEX: %4$s\n\nSend the entire displayed Smali class, including edits, plus available APK digest and selection offsets. The recipient can retain or redistribute a copy. The one-use link expires in 60 seconds.</string>
     <string name="plugin_unknown">Unavailable</string>
-    <string name="plugin_error">Cannot send this class. Check the plugin and the Smali class declaration. The source must fit within 256 KiB.</string>
-    <string name="plugin_too_large">Class exceeds the transfer capacity: 256 KiB source or 512 KiB encoded payload. No source was transferred.</string>
+    <string name="plugin_error">Cannot send this class. Check the plugin and the Smali class declaration. The source must fit within 1 MiB.</string>
+    <string name="plugin_too_large">Class exceeds the transfer capacity: 1 MiB source or 2 MiB encoded payload. No source was transferred.</string>
     <string name="plugin_invalid_class">Invalid Smali text or class declaration, or class name mismatch. No source was transferred.</string>
     <string name="plugin_prepare_failed">Unable to prepare this Smali class. No source was transferred.</string>
     <string name="plugin_transfer_failed">Unable to start the analysis transfer. Try again.</string>

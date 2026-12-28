@@ -15,7 +15,7 @@ import io.github.muntashirakon.io.fs.DexFileSystem;
 import io.github.muntashirakon.io.fs.VirtualFileSystem;
 
 public final class SmaliPayload {
-    public static final int LIMIT = 256 * 1024;
+    public static final int LIMIT = 1024 * 1024;
     static final class TooLarge extends IllegalArgumentException {}
     static final class InvalidClass extends IllegalArgumentException {}
     private static final Pattern CLASS = Pattern.compile("(?m)^[ \\t]*\\.class(?=\\s|$)[^\\r\\n]*");
