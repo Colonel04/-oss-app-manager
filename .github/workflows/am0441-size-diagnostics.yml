@@ -1,0 +1,37 @@
+name: AM0441 isolated size diagnostics
+on:
+  push:
+    branches: [am0441-size-diagnostics]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Download exact public Workspace artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/Colonel04/smali-workspace-android/actions/artifacts/18013319575/zip > workspace.zip
+          unzip workspace.zip -d workspace
+          sha256sum workspace/*.apk
+      - name: Disassemble with matching release options
+        run: |
+          curl --fail --location --retry 3 https://github.com/baksmali/smali/releases/download/3.0.9/baksmali-3.0.9-fat-release.jar -o baksmali.jar
+          java -jar baksmali.jar --version
+          unzip -p workspace/app-release-unsigned.apk classes.dex > classes.dex
+          java -jar baksmali.jar disassemble --api 36 --accessor-comments false --debug-info false --use-locals --sequential-labels -o out classes.dex
+          python3 - <<'PY'
+          import pathlib
+          for name in ('MainActivity','ObjectState'):
+              p=pathlib.Path('out/com/smaliworkspace/android')/(name+'.smali')
+              b=p.read_bytes()
+              s=b.decode('utf-8')
+              chars=len(s.encode('utf-16-le'))//2
+              print(name, 'bytes=',len(b),'utf16=',chars,'lines=',len(s.splitlines()),'limit=',262144,'oversize=',len(b)>262144 or chars>262144)
+          PY
