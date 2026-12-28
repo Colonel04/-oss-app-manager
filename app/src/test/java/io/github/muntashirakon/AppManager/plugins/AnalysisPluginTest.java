@@ -263,6 +263,9 @@ public class AnalysisPluginTest {
         assertEquals(1048576, SmaliPayload.LIMIT);
         String exact = SOURCE + new String(new char[SmaliPayload.LIMIT - SOURCE.length()]).replace('\0', 'a');
         assertNotNull(new SmaliPayload(exact, null, null, -1, -1));
+        assertNotNull(new SmaliPayload(SOURCE + new String(new char[100000]).replace('\0', '界'), null, null, -1, -1));
+        String escaped = SOURCE + new String(new char[SmaliPayload.LIMIT - SOURCE.length()]).replace('\0', '\t');
+        assertThrows(SmaliPayload.TooLarge.class, () -> new SmaliPayload(escaped, null, null, -1, -1));
         Exception oversized = assertThrows(SmaliPayload.TooLarge.class,
                 () -> new SmaliPayload(exact + "a", null, null, -1, -1));
         assertEquals(io.github.muntashirakon.AppManager.R.string.plugin_too_large, AnalysisPlugins.preparationError(oversized));
@@ -278,7 +281,7 @@ public class AnalysisPluginTest {
     @Test
     public void rejectsMalformedOrOversizedSourceAndInvalidSelection() {
         for (String bad : new String[]{"", ".class L../Bad;", SOURCE + SOURCE, SOURCE + "\0",
-                SOURCE + "\ud800", SOURCE + new String(new char[100000]).replace('\0', '界')}) {
+                SOURCE + "\ud800", SOURCE + new String(new char[SmaliPayload.LIMIT / 3 + 1]).replace('\0', '界')}) {
             assertThrows(IllegalArgumentException.class, () -> new SmaliPayload(bad, null, null, -1, -1));
         }
         assertThrows(IllegalArgumentException.class, () -> new SmaliPayload(SOURCE, "other.Name", null, -1, -1));
