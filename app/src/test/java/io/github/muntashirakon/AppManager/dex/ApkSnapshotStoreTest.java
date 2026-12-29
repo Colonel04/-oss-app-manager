@@ -37,4 +37,10 @@ public class ApkSnapshotStoreTest {
    assertEquals(0,root.list().length);
   }
  }
+ @Test public void repeatedSyncFailurePoisonsStore()throws Exception{
+  File root=temp.newFolder();int[] calls={0};
+  ApkSnapshotStore s=new ApkSnapshotStore(root,4096,d->{if(++calls[0]>=4)throw new IOException("injected persistent failure");});
+  try{s.publish(input((byte)1));fail();}catch(IOException expected){assertTrue(expected.getSuppressed().length>0);}
+  try{s.publish(input((byte)2));fail();}catch(IOException expected){assertTrue(expected.getMessage().contains("recovery"));}
+ }
 }

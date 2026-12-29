@@ -9,6 +9,8 @@ public final class ApkSnapshotStore {
  private final long quota;
  public interface DirectorySync { void sync(File directory)throws IOException; }
  private final DirectorySync sync;
+ private boolean poisoned;
+ private void requireHealthy()throws IOException{if(poisoned)throw new IOException("Snapshot store requires recovery");}
  public ApkSnapshotStore(File privateRoot,long quota)throws IOException{
   this(privateRoot,quota,AndroidDirectorySync::sync);
  }
@@ -46,6 +48,7 @@ public final class ApkSnapshotStore {
   }
  }
  public synchronized ApkProjectIdentity publish(List<Input> inputs)throws IOException{
+  requireHealthy();
   if(inputs==null||inputs.isEmpty()||inputs.size()>256)throw new IOException("artifact count");
   List<Input> copy=new ArrayList<>(inputs);
   Set<String> names=new HashSet<>();
@@ -77,12 +80,17 @@ public final class ApkSnapshotStore {
    else {
     if(!staging.renameTo(target))throw new IOException("publish");
     try{sync.sync(root);}catch(IOException failure){
-     try{remove(target);sync.sync(root);}catch(IOException cleanup){failure.addSuppressed(cleanup);}
+     try{remove(target);sync.sync(root);}catch(IOException cleanup){poisoned=true;failure.addSuppressed(cleanup);}
      throw failure;
     }
    }
    return id;
-  }finally{if(staging.exists()){remove(staging);sync.sync(root);}}
+  }catch(IOException|RuntimeException failure){
+   try{if(staging.exists()){remove(staging);sync.sync(root);}}catch(IOException cleanup){poisoned=true;failure.addSuppressed(cleanup);}
+   throw failure;
+  }finally{
+   if(staging.exists()&&!poisoned){try{remove(staging);sync.sync(root);}catch(IOException cleanup){poisoned=true;throw cleanup;}}
+  }
  }
  private static void writeManifest(File dir,ApkProjectIdentity id)throws IOException{
   try(FileOutputStream file=new FileOutputStream(new File(dir,"manifest.bin"));DataOutputStream out=new DataOutputStream(file)){
@@ -108,12 +116,13 @@ public final class ApkSnapshotStore {
   }catch(IllegalArgumentException e){throw new IOException("manifest invalid",e);}
  }
  public synchronized ApkProjectIdentity reopen(String digest)throws IOException{
+  requireHealthy();
   if(digest==null||!digest.matches("[0-9a-f]{64}"))throw new IOException("project digest");
   File dir=new File(root,digest);ApkProjectIdentity id=readManifest(dir);
   if(!digest.equals(id.digest))throw new IOException("project mismatch");
   verify(dir,id);return id;
  }
- public synchronized void verify(ApkProjectIdentity id)throws IOException{verify(new File(root,id.digest),id);}
+ public synchronized void verify(ApkProjectIdentity id)throws IOException{requireHealthy();verify(new File(root,id.digest),id);}
  public static final class Catalog {
   public final ApkProjectIdentity project;
   public final List<DexFingerprint> dexFiles;
