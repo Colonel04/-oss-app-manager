@@ -7,10 +7,18 @@ import java.util.*;
 public final class ApkSnapshotStore {
  private final File root;
  private final long quota;
+ public interface DirectorySync { void sync(File directory)throws IOException; }
+ private final DirectorySync sync;
  public ApkSnapshotStore(File privateRoot,long quota)throws IOException{
+  this(privateRoot,quota,AndroidDirectorySync::sync);
+ }
+ ApkSnapshotStore(File privateRoot,long quota,DirectorySync sync)throws IOException{
+  this.sync=Objects.requireNonNull(sync);
   if(quota<1)throw new IllegalArgumentException("quota");
   root=privateRoot.getCanonicalFile();this.quota=quota;
   if(!root.isDirectory()&&!root.mkdirs())throw new IOException("root");
+  this.sync.sync(root);
+  if(root.getParentFile()!=null)this.sync.sync(root.getParentFile());
  }
  public static final class Input {
   public final String name;public final InputStream stream;
@@ -64,10 +72,17 @@ public final class ApkSnapshotStore {
    usage(root,quota);
    verify(staging,id);
    File target=new File(root,id.digest);
-   if(target.exists())verify(target,id);
-   else if(!staging.renameTo(target))throw new IOException("publish");
+   sync.sync(staging);
+   if(target.exists()){verify(target,id);sync.sync(root);}
+   else {
+    if(!staging.renameTo(target))throw new IOException("publish");
+    try{sync.sync(root);}catch(IOException failure){
+     try{remove(target);sync.sync(root);}catch(IOException cleanup){failure.addSuppressed(cleanup);}
+     throw failure;
+    }
+   }
    return id;
-  }finally{if(staging.exists())remove(staging);}
+  }finally{if(staging.exists()){remove(staging);sync.sync(root);}}
  }
  private static void writeManifest(File dir,ApkProjectIdentity id)throws IOException{
   try(FileOutputStream file=new FileOutputStream(new File(dir,"manifest.bin"));DataOutputStream out=new DataOutputStream(file)){
@@ -146,5 +161,6 @@ public final class ApkSnapshotStore {
  public synchronized void cleanupStaging()throws IOException{
   File[] files=root.listFiles();if(files==null)throw new IOException("list");
   for(File f:files)if(f.getName().matches("stage-[0-9a-f-]{36}"))remove(f);
+  sync.sync(root);
  }
 }

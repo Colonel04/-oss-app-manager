@@ -27,7 +27,7 @@ public class MultiDexCollisionTest {
    }
    File privateRoot=java.nio.file.Files.createTempDirectory("snapshot-test").toFile();
    try{
-    ApkSnapshotStore store=new ApkSnapshotStore(privateRoot,20000000);
+    ApkSnapshotStore store=new ApkSnapshotStore(privateRoot,20000000,d->{});
     ApkProjectIdentity id;
     try(InputStream in=new FileInputStream(apk)){
      id=store.publish(java.util.Collections.singletonList(new ApkSnapshotStore.Input("base.apk",in)));
