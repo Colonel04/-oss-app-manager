@@ -1,7 +1,7 @@
-name: AM04.4.1A diagnostic regression
+name: AM0442 recovery regression
 on:
   push:
-    branches: [am0441a-transfer-diagnostics]
+    branches: [am0442-recovery-455]
   workflow_dispatch:
 permissions:
   contents: read
@@ -60,7 +60,7 @@ jobs:
           test "$(awk 'NF && !/^[[:space:]]*#/ { print }' app/analysis-signers.txt)" = "com.smaliworkspace.android 582cc83b3b09859e354d5d5850f07590e4021da309674eb6d534c81ef44f971d"
           "$tools/zipalign" -c 4 "$apk"
           info=$("$tools/aapt" dump badging "$apk")
-          grep -F "package: name='com.boss.appmanager.dev' versionCode='453'" <<< "$info"
+          grep -F "package: name='com.boss.appmanager.dev' versionCode='455'" <<< "$info"
           if grep -q '^application-debuggable' <<< "$info"; then
             echo "Debuggable APK"
             exit 1
@@ -95,7 +95,7 @@ jobs:
           path: app/build/test-results/*/*.xml
       - uses: actions/upload-artifact@v4
         with:
-          name: AM0441A-test-only-unsigned-453
+          name: AM0442-recovery-unsigned-455
           path: |
             app/build/outputs/apk/release/app-release-unsigned.apk
             app/build/outputs/apk/release/SHA256SUMS.txt
