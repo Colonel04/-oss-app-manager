@@ -9,8 +9,9 @@ public class ApkSnapshotStoreTest {
  @Rule public TemporaryFolder temp=new TemporaryFolder();
  private static List<ApkSnapshotStore.Input> input(byte... bytes){return Collections.singletonList(new ApkSnapshotStore.Input("base.apk",new ByteArrayInputStream(bytes)));}
  @Test public void publishVerifyAndDetectCorruption()throws Exception{
-  File root=temp.newFolder();ApkSnapshotStore s=new ApkSnapshotStore(root,100);
+  File root=temp.newFolder();ApkSnapshotStore s=new ApkSnapshotStore(root,4096);
   ApkProjectIdentity id=s.publish(input((byte)1,(byte)2));s.verify(id);
+  assertEquals(id.digest,new ApkSnapshotStore(root,4096).reopen(id.digest).digest);
   assertEquals(id.digest,s.publish(input((byte)1,(byte)2)).digest);
   assertEquals(1,root.list().length);
   try(FileOutputStream out=new FileOutputStream(new File(new File(root,id.digest),"base.apk"))){out.write(3);}
@@ -24,7 +25,7 @@ public class ApkSnapshotStoreTest {
   assertEquals(0,root.list().length);
  }
  @Test public void cleanupAbandonedStaging()throws Exception{
-  File root=temp.newFolder();ApkSnapshotStore s=new ApkSnapshotStore(root,100);
+  File root=temp.newFolder();ApkSnapshotStore s=new ApkSnapshotStore(root,4096);
   File abandoned=new File(root,"stage-"+UUID.randomUUID());assertTrue(abandoned.mkdir());
   ApkProjectIdentity id=s.publish(input((byte)1));s.cleanupStaging();assertFalse(abandoned.exists());s.verify(id);
  }
