@@ -1,0 +1,3 @@
+# Snapshot durability audit
+
+File contents and manifest are fsynced before same-directory rename. Directory metadata is not yet fsynced; atomic visibility is not power-loss durability. Reopen verifies manifest and artifact digests, so incomplete snapshots fail closed. Single process and exclusive private root are required; no symlink defense against another writer, leases, eviction, or persistent directory sync yet. Android directory fsync adapter and fault-injection tests required before production integration. CI dependency-fetch failures must be rerun without relaxing assertions; the workflow now explicitly requires all new tests and zero skipped/failed cases.

@@ -48,6 +48,9 @@ jobs:
                        for case in ET.parse(report).iter('testcase')]
               passed = [case.get('name') for case in cases
                         if all(case.find(tag) is None for tag in ('failure', 'error', 'skipped'))]
+              assert len(cases) == len(passed) and len(cases) >= 456
+              for required in ('realDuplicateDefinitions','publishVerifyAndDetectCorruption','failedImportPublishesNothing','cleanupAbandonedStaging','identityAndOrder','duplicatePreservation'):
+                  assert required in passed, required
               assert 'actualDexInstructionOffsets' in passed
               assert 'onlyExpectedReleasePinIsCompiled' in passed, f'{variant} trust test missing or unsuccessful'
               assert 'specificPreparationErrorsPreserveLimits' in passed, f'{variant} diagnostic test missing or unsuccessful'

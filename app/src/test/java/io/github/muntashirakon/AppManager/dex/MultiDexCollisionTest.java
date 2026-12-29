@@ -25,6 +25,25 @@ public class MultiDexCollisionTest {
     assertEquals(2,c.candidates(e.descriptor).size());
     assertNotEquals(c.candidates(e.descriptor).get(0).dex,c.candidates(e.descriptor).get(1).dex);
    }
+   File privateRoot=java.nio.file.Files.createTempDirectory("snapshot-test").toFile();
+   try{
+    ApkSnapshotStore store=new ApkSnapshotStore(privateRoot,20000000);
+    ApkProjectIdentity id;
+    try(InputStream in=new FileInputStream(apk)){
+     id=store.publish(java.util.Collections.singletonList(new ApkSnapshotStore.Input("base.apk",in)));
+    }
+    ApkSnapshotStore.Catalog bound=store.catalog(id.digest,28,100000,2,20000000);
+    assertEquals(id.digest,bound.project.digest);
+    assertEquals(c.size(),bound.classes.size());
+    assertEquals(2,bound.dexFiles.size());
+    try{store.catalog(id.digest,28,100000,1,20000000);fail();}catch(IOException expected){}
+    try{store.catalog(id.digest,28,100000,2,1);fail();}catch(IOException expected){}
+    try{store.catalog(id.digest,28,1,2,20000000);fail();}catch(IOException expected){}
+   }finally{
+    try(java.util.stream.Stream<java.nio.file.Path> paths=java.nio.file.Files.walk(privateRoot.toPath())){
+     for(java.nio.file.Path p:(Iterable<java.nio.file.Path>)paths.sorted(java.util.Comparator.reverseOrder())::iterator)java.nio.file.Files.delete(p);
+    }
+   }
    try(ZipFile zip=new ZipFile(apk)){
     DexFingerprint a=DexFingerprint.measure("base.apk",zip,"classes.dex",10000000);
     DexFingerprint b=DexFingerprint.measure("base.apk",zip,"classes2.dex",10000000);
