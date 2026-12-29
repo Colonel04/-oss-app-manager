@@ -99,6 +99,49 @@ public final class ApkSnapshotStore {
   verify(dir,id);return id;
  }
  public synchronized void verify(ApkProjectIdentity id)throws IOException{verify(new File(root,id.digest),id);}
+ public static final class Catalog {
+  public final ApkProjectIdentity project;
+  public final List<DexFingerprint> dexFiles;
+  public final ProjectClassCatalog classes;
+  private Catalog(ApkProjectIdentity p,List<DexFingerprint> d,ProjectClassCatalog c){
+   project=p;dexFiles=Collections.unmodifiableList(new ArrayList<>(d));classes=c;
+  }
+ }
+ public synchronized Catalog catalog(String digest,int api,int classLimit,int dexLimit,long dexBytes)throws IOException{
+  if(dexLimit<1||dexLimit>4096||dexBytes<1)throw new IllegalArgumentException("DEX budget");
+  ApkProjectIdentity id=reopen(digest);
+  File dir=new File(root,digest);
+  ProjectClassCatalog.Builder builder=new ProjectClassCatalog.Builder(classLimit);
+  List<DexFingerprint> fingerprints=new ArrayList<>();
+  long remaining=dexBytes;
+  for(ApkProjectIdentity.Artifact a:id.artifacts){
+   File apk=new File(dir,a.name);
+   List<String> names=new ArrayList<>();
+   try(java.util.zip.ZipFile zip=new java.util.zip.ZipFile(apk)){
+    Set<String> seen=new HashSet<>();
+    java.util.Enumeration<? extends java.util.zip.ZipEntry> all=zip.entries();
+    while(all.hasMoreElements()){
+     java.util.zip.ZipEntry e=all.nextElement();
+     if(seen.size()>=100000||!seen.add(e.getName()))throw new IOException("ZIP inventory limit or duplicate");
+     if(e.getName().matches("classes([2-9]|[1-9][0-9]+)?\\.dex")){
+      if(fingerprints.size()>=dexLimit)throw new IOException("DEX count");
+      DexFingerprint fp=DexFingerprint.measure(a.name,zip,e.getName(),remaining);
+      remaining-=fp.size;fingerprints.add(fp);names.add(fp.entry);
+     }
+    }
+   }
+   if(names.isEmpty())continue;
+   // Reuse existing decoder, but only for explicitly fingerprinted root DEX entries.
+   com.android.tools.smali.dexlib2.iface.MultiDexContainer<? extends com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile> container=DexUtils.loadApk(apk,api);
+   for(String name:names){
+    com.android.tools.smali.dexlib2.iface.MultiDexContainer.DexEntry<? extends com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile> entry=container.getEntry(name);
+    if(entry==null||entry.getDexFile().supportsOptimizedOpcodes())throw new IOException("Unsupported or missing DEX");
+    for(com.android.tools.smali.dexlib2.iface.ClassDef c:entry.getDexFile().getClasses())builder.add(a.name,name,c.getType());
+   }
+  }
+  verify(dir,id);
+  return new Catalog(id,fingerprints,builder.build());
+ }
  /** Caller must own the store exclusively and have no active imports. */
  public synchronized void cleanupStaging()throws IOException{
   File[] files=root.listFiles();if(files==null)throw new IOException("list");
