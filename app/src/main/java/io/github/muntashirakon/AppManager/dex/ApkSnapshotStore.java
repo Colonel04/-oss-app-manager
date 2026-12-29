@@ -10,6 +10,7 @@ public final class ApkSnapshotStore {
  public interface DirectorySync { void sync(File directory)throws IOException; }
  private final DirectorySync sync;
  private boolean poisoned;
+ // In-memory poison is not a durable transaction marker. A fresh owner must verify every reopened project.
  private void requireHealthy()throws IOException{if(poisoned)throw new IOException("Snapshot store requires recovery");}
  public ApkSnapshotStore(File privateRoot,long quota)throws IOException{
   this(privateRoot,quota,AndroidDirectorySync::sync);
@@ -21,6 +22,7 @@ public final class ApkSnapshotStore {
   if(!root.isDirectory()&&!root.mkdirs())throw new IOException("root");
   this.sync.sync(root);
   if(root.getParentFile()!=null)this.sync.sync(root.getParentFile());
+  // Reopening is permitted only after a successful root sync; every project is reverified on access.
  }
  public static final class Input {
   public final String name;public final InputStream stream;

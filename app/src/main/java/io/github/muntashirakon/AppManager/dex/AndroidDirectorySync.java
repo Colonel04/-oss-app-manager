@@ -10,8 +10,8 @@ final class AndroidDirectorySync {
  private AndroidDirectorySync(){}
  static void sync(File directory)throws IOException{
   try{
-   FileDescriptor fd=Os.open(directory.getAbsolutePath(),OsConstants.O_RDONLY|OsConstants.O_DIRECTORY|OsConstants.O_CLOEXEC,0);
-   try{Os.fsync(fd);}finally{Os.close(fd);}
+   FileDescriptor fd=Os.open(directory.getAbsolutePath(),OsConstants.O_RDONLY|OsConstants.O_CLOEXEC,0);
+   try{if(!OsConstants.S_ISDIR(Os.fstat(fd).st_mode))throw new IOException("Not a directory");Os.fsync(fd);}finally{Os.close(fd);}
   }catch(ErrnoException e){throw new IOException("Directory sync failed",e);}
  }
 }
