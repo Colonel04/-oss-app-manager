@@ -1,0 +1,31 @@
+package io.github.muntashirakon.AppManager.dex;
+import org.junit.Test;
+import org.junit.Rule;
+import org.junit.rules.TemporaryFolder;
+import static org.junit.Assert.*;
+import java.io.*;
+import java.util.*;
+public class ApkSnapshotStoreTest {
+ @Rule public TemporaryFolder temp=new TemporaryFolder();
+ private static List<ApkSnapshotStore.Input> input(byte... bytes){return Collections.singletonList(new ApkSnapshotStore.Input("base.apk",new ByteArrayInputStream(bytes)));}
+ @Test public void publishVerifyAndDetectCorruption()throws Exception{
+  File root=temp.newFolder();ApkSnapshotStore s=new ApkSnapshotStore(root,100);
+  ApkProjectIdentity id=s.publish(input((byte)1,(byte)2));s.verify(id);
+  assertEquals(id.digest,s.publish(input((byte)1,(byte)2)).digest);
+  assertEquals(1,root.list().length);
+  try(FileOutputStream out=new FileOutputStream(new File(new File(root,id.digest),"base.apk"))){out.write(3);}
+  try{s.verify(id);fail();}catch(IOException expected){}
+ }
+ @Test public void failedImportPublishesNothing()throws Exception{
+  File root=temp.newFolder();ApkSnapshotStore s=new ApkSnapshotStore(root,1);
+  try{s.publish(input((byte)1,(byte)2));fail();}catch(IOException expected){}
+  assertEquals(0,root.list().length);
+  try{s.publish(Collections.singletonList(new ApkSnapshotStore.Input("../base.apk",new ByteArrayInputStream(new byte[0]))));fail();}catch(IOException expected){}
+  assertEquals(0,root.list().length);
+ }
+ @Test public void cleanupAbandonedStaging()throws Exception{
+  File root=temp.newFolder();ApkSnapshotStore s=new ApkSnapshotStore(root,100);
+  File abandoned=new File(root,"stage-"+UUID.randomUUID());assertTrue(abandoned.mkdir());
+  ApkProjectIdentity id=s.publish(input((byte)1));s.cleanupStaging();assertFalse(abandoned.exists());s.verify(id);
+ }
+}
